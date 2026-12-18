@@ -1,0 +1,27 @@
+{
+  "name": "californiacatholicschools",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "tsx scripts/build-search-index.ts",
+    "build": "next build",
+    "start": "next start",
+    "import": "tsx scripts/import-outscraper.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "import:nces": "tsx scripts/import-nces.ts"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.24.2",
+    "next": "^15.5.7",
+    "react": "^19.1.2",
+    "react-dom": "^19.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}
