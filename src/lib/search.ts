@@ -292,7 +292,7 @@ export function suggest(index: SearchIndex, query: string, limit = 8, scopeCity 
   const pool = index.schools.filter((school) => {
     if (scopeCity && school.citySlug !== scopeCity) return false;
     if (place?.kind === "city" && place.listed && leftover && school.citySlug !== place.slug) return false;
-    if (read.levels.length && school.levels.length && !read.levels.some((level) => school.levels.includes(level))) return false;
+    if (read.levels.length && !read.levels.some((level) => school.levels.includes(level))) return false;
     return true;
   });
   const hits = pool
@@ -330,7 +330,7 @@ export function answer(index: SearchIndex, query: string, near: { lat: number; l
     const city = index.cities.find((c) => c.slug === scopeCity);
     if (city) place = { kind: "city", name: city.name, slug: city.slug, lat: city.lat, lng: city.lng, listed: true };
   }
-  const levelOk = (s: IndexSchool) => !read.levels.length || !s.levels.length || read.levels.some((level) => s.levels.includes(level));
+  const levelOk = (s: IndexSchool) => !read.levels.length || read.levels.some((level) => s.levels.includes(level));
   const levelLabel = read.levels.length ? LEVEL_PLURAL[read.levels[0]] : "Catholic schools";
 
   let origin: { lat: number; lng: number } | null = near;
