@@ -9,7 +9,7 @@ import { toCarousel } from "@/lib/view";
 export const revalidate = 86400;
 
 export const metadata = pageMetadata({
-  title: "Catholic Schools Near Me in California | CaliforniaCatholicSchools.com",
+  title: "Catholic Schools Near Me in California | CaliforniaCatholicSchools.org",
   description: "Find Catholic schools near you in California. Search by city, ZIP, grade level or school name, see Google ratings, and compare schools side by side.",
   path: "/",
 });

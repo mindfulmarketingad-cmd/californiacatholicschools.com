@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 export const revalidate = 86400;
 
 export const metadata = pageMetadata({
-  title: "Catholic Schools by City in California | CaliforniaCatholicSchools.com",
+  title: "Catholic Schools by City in California | CaliforniaCatholicSchools.org",
   description: "Browse California Catholic schools city by city, from Los Angeles and San Diego to Sacramento, Fresno and the Bay Area.",
   path: "/cities",
 });

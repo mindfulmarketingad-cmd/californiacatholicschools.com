@@ -59,7 +59,7 @@ export function Footer() {
           </nav>
         ) : null}
         <div className="foot-legal">
-          <span>© {new Date().getFullYear()} CaliforniaCatholicSchools.com · Not affiliated with any diocese or school.</span>
+          <span>© {new Date().getFullYear()} CaliforniaCatholicSchools.org · Not affiliated with any diocese or school.</span>
           <span>As an Amazon Associate I earn from qualifying purchases. · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
         </div>
       </div>

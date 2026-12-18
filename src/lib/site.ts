@@ -1,6 +1,12 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://californiacatholicschools.com").replace(/\/$/, "");
+// The site's real domain. Change it here (or set NEXT_PUBLIC_SITE_URL) and every
+// canonical URL, the sitemap, robots.txt, llms.txt and schema follow.
+export const SITE_DOMAIN = "californiacatholicschools.org";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_DOMAIN}`).replace(/\/$/, "");
+// Keep search engines off until the real domain is attached in Vercel.
+// At launch: set this to true (or set NEXT_PUBLIC_SITE_LIVE=true in Vercel) and redeploy.
+export const SITE_LIVE = process.env.NEXT_PUBLIC_SITE_LIVE === "true" || false;
 export const SITE_NAME = "California Catholic Schools";
-export const SITE_SHORT = "CaliforniaCatholicSchools.com";
+export const SITE_SHORT = "CaliforniaCatholicSchools.org";
 export const REVALIDATE_SECONDS = 86400;
 export const STORE_URL = "https://www.amazon.com/s?k=catholic+school+supplies&tag=mindfulmar026-20";
 export const LISTICLE_MIN = 3;

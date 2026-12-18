@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Terms of Use | CaliforniaCatholicSchools.com", description: "Terms of use for CaliforniaCatholicSchools.com.", path: "/terms" });
+export const metadata = pageMetadata({ title: "Terms of Use | CaliforniaCatholicSchools.org", description: "Terms of use for CaliforniaCatholicSchools.org.", path: "/terms" });
 
 export default function Terms() {
   return (

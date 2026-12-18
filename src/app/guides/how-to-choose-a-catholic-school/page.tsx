@@ -13,7 +13,7 @@ export const revalidate = 86400;
 const TITLE = "How to Choose a Catholic School in California: A Parent's Guide";
 
 export const metadata = pageMetadata({
-  title: `${TITLE} | CaliforniaCatholicSchools.com`,
+  title: `${TITLE} | CaliforniaCatholicSchools.org`,
   description: "A step-by-step guide to choosing a Catholic school in California: grade spans, tours, tuition and aid, class size, faith life and the questions to ask.",
   path: "/guides/how-to-choose-a-catholic-school",
 });

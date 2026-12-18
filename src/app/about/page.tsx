@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getMeta } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "About CaliforniaCatholicSchools.com", description: "How this independent directory of California Catholic schools is built, where the data comes from and how schools are ranked.", path: "/about" });
+export const metadata = pageMetadata({ title: "About CaliforniaCatholicSchools.org", description: "How this independent directory of California Catholic schools is built, where the data comes from and how schools are ranked.", path: "/about" });
 
 export default function About() {
   const meta = getMeta();
@@ -13,7 +13,7 @@ export default function About() {
       <div className="wrap prose" style={{ paddingBottom: 30 }}>
         <div className="hero" style={{ paddingBottom: 0 }}>
           <h1>About this directory</h1>
-          <p>CaliforniaCatholicSchools.com helps families find and compare Catholic schools near them. It is independent and is not run by any diocese, parish or school.</p>
+          <p>CaliforniaCatholicSchools.org helps families find and compare Catholic schools near them. It is independent and is not run by any diocese, parish or school.</p>
         </div>
         <h2>Where the data comes from</h2>
         <ul>

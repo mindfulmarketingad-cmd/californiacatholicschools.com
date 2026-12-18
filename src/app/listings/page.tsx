@@ -11,7 +11,7 @@ import type { GradeLevel } from "@/lib/types";
 export const revalidate = 86400;
 
 export const metadata = pageMetadata({
-  title: "All California Catholic School Listings | CaliforniaCatholicSchools.com",
+  title: "All California Catholic School Listings | CaliforniaCatholicSchools.org",
   description: "Every Catholic school in our California directory, with grades, Google ratings and links to each school's page.",
   path: "/listings",
 });

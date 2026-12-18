@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 export const revalidate = 86400;
 
 export const metadata = pageMetadata({
-  title: "Partnerships for Catholic Schools & Education Businesses | CaliforniaCatholicSchools.com",
+  title: "Partnerships for Catholic Schools & Education Businesses | CaliforniaCatholicSchools.org",
   description: "Claim your free school listing, get featured placement in your city, promote open houses, or reach California Catholic school families.",
   path: "/partnerships",
 });
@@ -101,7 +101,7 @@ export default function Partnerships() {
             { q: "Is a basic listing really free?", a: "Yes. Every Catholic school in California can have a free listing, and claiming it is free." },
             { q: "Does paying change the rankings?", a: "No. Ranked lists are ordered by Google reviews and ratings. Featured spots are shown separately and are always labeled." },
             { q: "Can businesses that are not schools advertise?", a: "Yes, if they serve school families, such as uniform shops, tutors, test prep, camps and after-school programs. Every ad is labeled." },
-            { q: "Who runs this site?", a: "CaliforniaCatholicSchools.com is an independent directory. It is not run by any diocese, school or parish." },
+            { q: "Who runs this site?", a: "CaliforniaCatholicSchools.org is an independent directory. It is not run by any diocese, school or parish." },
           ]}
         />
       </div>

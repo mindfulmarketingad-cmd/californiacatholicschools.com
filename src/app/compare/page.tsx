@@ -4,7 +4,7 @@ import { GuideSummary } from "@/components/Guide";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Compare California Catholic Schools Side by Side | CaliforniaCatholicSchools.com",
+  title: "Compare California Catholic Schools Side by Side | CaliforniaCatholicSchools.org",
   description: "Compare up to three California Catholic schools side by side: grades, enrollment, Google rating, reviews and distance.",
   path: "/compare",
 });

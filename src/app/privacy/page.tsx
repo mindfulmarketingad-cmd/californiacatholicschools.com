@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Privacy Policy | CaliforniaCatholicSchools.com", description: "Privacy policy for CaliforniaCatholicSchools.com.", path: "/privacy" });
+export const metadata = pageMetadata({ title: "Privacy Policy | CaliforniaCatholicSchools.org", description: "Privacy policy for CaliforniaCatholicSchools.org.", path: "/privacy" });
 
 export default function Privacy() {
   return (
