@@ -14,6 +14,7 @@ import { parseCsv } from "./csv";
 import { levelsFromGrades, levelsFromName } from "../src/lib/grades";
 import { canonical } from "../src/lib/search";
 import { slugify, titleCase } from "../src/lib/text";
+import { cleanCounty } from "../src/lib/counties";
 import type { School } from "../src/lib/types";
 
 type Nces = { id: string; name: string; street: string; city: string; zip: string; phone: string; county: string; students: number | null; grades: string };
@@ -152,7 +153,7 @@ for (const row of rows) {
     street,
     city: titleCase(city),
     citySlug: slugify(city),
-    county: matched?.county || pick(row, "county", "borough").replace(/ County$/i, ""),
+    county: cleanCounty(matched?.county) || cleanCounty(pick(row, "county", "borough")),
     zip,
     phone,
     website: /^https?:\/\//i.test(pick(row, "site", "website")) ? pick(row, "site", "website") : "",
