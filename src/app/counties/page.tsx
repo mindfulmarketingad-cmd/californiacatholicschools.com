@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getCounties } from "@/lib/data";
 import { DIOCESES } from "@/lib/dioceses";
-import { n } from "@/lib/facts";
+import { joinAnd, n } from "@/lib/facts";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 86400;
@@ -36,7 +36,7 @@ export default function CountiesHub() {
               <h2>
                 {g.name} <span style={{ color: "var(--slate)", fontWeight: 400 }}>· {n(total)} {total === 1 ? "school" : "schools"}</span>
               </h2>
-              <p style={{ color: "var(--slate)", marginTop: 0 }}>Covers {g.counties.join(", ")} {g.counties.length > 1 ? "counties" : "County"}.</p>
+              <p style={{ color: "var(--slate)", marginTop: 0 }}>Covers {joinAnd(g.counties)} {g.counties.length > 1 ? "counties" : "County"}.</p>
               <ul className="city-grid">
                 {g.list.map((c) => (
                   <li key={c.slug}>

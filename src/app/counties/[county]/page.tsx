@@ -8,7 +8,7 @@ import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { SchoolResult } from "@/components/SchoolResult";
 import { getCounties, getCounty, isCountyIndexable, schoolsInCounty, surveyHighSchoolsInCounty } from "@/lib/data";
 import { DIOCESES } from "@/lib/dioceses";
-import { areaFacts, listNames, n, plural } from "@/lib/facts";
+import { areaFacts, joinAnd, listNames, n, plural } from "@/lib/facts";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
 import { itemList, pageMetadata } from "@/lib/seo";
 import { LISTICLE_MIN } from "@/lib/site";
@@ -59,15 +59,15 @@ export default async function CountyPage({ params }: { params: Promise<{ county:
   const sameDiocese = getCounties().filter((c) => c.slug !== county.slug && c.diocese && c.diocese === county.diocese);
   const dioceseCounties = DIOCESES.find((d) => d.name === county.diocese)?.counties || [];
   const intro = [
-    `This directory lists ${plural(schools.length, "Catholic school")} in ${county.name} County across ${plural(county.cities.length, "city", "cities")}${topCities.length > 1 ? `, with the most in ${topCities.map((c) => `${c.name} (${c.count})`).join(", ")}` : ""}.`,
+    `This directory lists ${plural(schools.length, "Catholic school")} in ${county.name} County across ${plural(county.cities.length, "city", "cities")}${topCities.length > 1 ? `, with the most in ${joinAnd(topCities.map((c) => `${c.name} (${c.count})`))}` : ""}.`,
     f.students ? `The ${f.reported === schools.length ? "" : `${plural(f.reported, "school")} that reported `}enrollment ${f.reported === schools.length ? "totals" : "total"} about ${n(f.students)} students${f.avgSize ? `, about ${n(f.avgSize)} per school` : ""}.` : "",
     f.high.length ? `${plural(f.high.length, "school")} ${f.high.length === 1 ? "teaches" : "teach"} high school grades${f.k12.length ? `, ${f.k12.length === 1 ? "one of them" : `${n(f.k12.length)} of them`} from the early grades through 12th` : ""}.` : surveyHigh.length ? `No Catholic high school in the county is listed here yet, but the federal private school survey counts ${surveyHigh.length === 1 ? "one" : n(surveyHigh.length)}: ${surveyHigh.slice(0, 4).join(", ")}${surveyHigh.length > 4 ? " and others" : ""}.` : f.nearestHigh ? `No Catholic high school in the county is listed here yet; the closest is ${f.nearestHigh.name} in ${f.nearestHigh.city}, about ${f.nearestHigh.miles.toFixed(0)} miles from the middle of the county's schools${f.nearestHigh.slug ? "" : " (in the federal survey, not listed here yet)"}.` : "",
-    county.diocese ? `${county.name} County is part of the ${county.diocese}${dioceseCounties.length > 1 ? `, which also covers ${dioceseCounties.filter((c) => c !== county.name).join(", ")} ${dioceseCounties.length > 2 ? "counties" : "County"}` : ""}.` : "",
+    county.diocese ? `${county.name} County is part of the ${county.diocese}${dioceseCounties.length > 1 ? `, which also covers ${joinAnd(dioceseCounties.filter((c) => c !== county.name))} ${dioceseCounties.length > 2 ? "counties" : "County"}` : ""}.` : "",
   ].filter(Boolean).join(" ");
   const faq = [
     {
       q: `How many Catholic schools are in ${county.name} County?`,
-      a: `${plural(schools.length, "Catholic school")} in ${county.name} County are listed here${levels.length ? `: ${levels.map((l) => `${n(l.count)} with ${LEVEL_LABEL[l.level].toLowerCase()} grades`).join(", ")}` : ""}.`,
+      a: `${plural(schools.length, "Catholic school")} in ${county.name} County are listed here${levels.length ? `: ${joinAnd(levels.map((l) => `${n(l.count)} with ${LEVEL_LABEL[l.level].toLowerCase()} grades`))}` : ""}.`,
     },
     {
       q: `Which Catholic high schools are in ${county.name} County?`,

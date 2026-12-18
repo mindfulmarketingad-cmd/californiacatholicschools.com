@@ -34,6 +34,11 @@ export function plural(count: number, one: string, many = `${one}s`): string {
   return `${n(count)} ${count === 1 ? one : many}`;
 }
 
+export function joinAnd(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 export function listNames(schools: School[], max = 4): string {
   const names = schools.slice(0, max).map((s) => s.name);
   const rest = schools.length - names.length;

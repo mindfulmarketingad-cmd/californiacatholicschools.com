@@ -10,7 +10,7 @@ import { SchoolResult } from "@/components/SchoolResult";
 import { SchoolSearch } from "@/components/SchoolSearch";
 import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount, surveyHighSchoolsIn } from "@/lib/data";
 import { dioceseFor } from "@/lib/dioceses";
-import { areaFacts, listNames, n, plural } from "@/lib/facts";
+import { areaFacts, joinAnd, listNames, n, plural } from "@/lib/facts";
 import { LEVEL_LABEL, LEVEL_PLURAL, gradesLabel } from "@/lib/grades";
 import { itemList, pageMetadata } from "@/lib/seo";
 import { LISTICLE_MIN } from "@/lib/site";
@@ -69,7 +69,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     ? `${f.nearestHigh.name} in ${f.nearestHigh.city}, about ${f.nearestHigh.miles.toFixed(0)} miles away${f.nearestHigh.slug ? "" : " (in the federal survey, not listed here yet)"}`
     : "";
   const intro = [
-    `${city.name} has ${plural(schools.length, "Catholic school")} in this directory${levels.length ? `, with ${levels.map((l) => `${n(l.count)} teaching ${LEVEL_LABEL[l.level].toLowerCase()} grades`).join(", ")}` : ""}.`,
+    `${city.name} has ${plural(schools.length, "Catholic school")} in this directory${levels.length ? `, with ${joinAnd(levels.map((l) => `${n(l.count)} teaching ${LEVEL_LABEL[l.level].toLowerCase()} grades`))}` : ""}.`,
     f.students && f.reported
       ? `${f.reported === schools.length ? "Together they enroll" : `The ${plural(f.reported, "school")} that reported enrollment teach`} about ${n(f.students)} students${f.largest && f.reported > 1 ? `, and ${f.largest.name} is the largest with ${n(f.largest.students as number)}` : ""}.`
       : "",
@@ -86,7 +86,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const faq = [
     {
       q: `How many Catholic schools are in ${city.name}?`,
-      a: `This directory lists ${schools.length} Catholic ${schools.length === 1 ? "school" : "schools"} in ${city.name}, California${levels.length ? `: ${levels.map((l) => `${l.count} with ${LEVEL_LABEL[l.level].toLowerCase()} grades`).join(", ")}` : ""}.`,
+      a: `This directory lists ${schools.length} Catholic ${schools.length === 1 ? "school" : "schools"} in ${city.name}, California${levels.length ? `: ${joinAnd(levels.map((l) => `${l.count} with ${LEVEL_LABEL[l.level].toLowerCase()} grades`))}` : ""}.`,
     },
     ...(ranked && top && top.reviews
       ? [{ q: `Which Catholic school in ${city.name} has the most Google reviews?`, a: `${top.name} has the most Google reviews of the ${city.name} Catholic schools listed here, with ${top.reviews.toLocaleString("en-US")} reviews${top.rating != null ? ` and an average rating of ${top.rating.toFixed(1)}` : ""}.` }]
