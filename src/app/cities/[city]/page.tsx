@@ -8,7 +8,7 @@ import { MapPins } from "@/components/MapPins";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { SchoolResult } from "@/components/SchoolResult";
 import { SchoolSearch } from "@/components/SchoolSearch";
-import { getCities, getCity, nearbyCities, schoolsInCity } from "@/lib/data";
+import { getCities, getCity, nearbyCities, schoolsInCity, reviewedCount } from "@/lib/data";
 import { LEVEL_LABEL, LEVEL_PLURAL } from "@/lib/grades";
 import { itemList, pageMetadata } from "@/lib/seo";
 import { LISTICLE_MIN } from "@/lib/site";
@@ -47,6 +47,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     .map((s, i) => ({ slug: s.slug, name: s.name, lat: s.latitude as number, lng: s.longitude as number, line: s.street, n: i + 1 }));
   const neighbors = nearbyCities(city);
   const top = schools[0];
+  const ranked = reviewedCount(schools) >= LISTICLE_MIN;
   const chips = [
     { label: `Catholic schools near me`, query: "Catholic schools near me", near: true },
     ...levels.map((l) => ({ label: `${LEVEL_PLURAL[l.level]} in ${city.name}`, query: `Catholic ${LEVEL_PLURAL[l.level].toLowerCase()} in ${city.name}` })),
@@ -56,7 +57,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       q: `How many Catholic schools are in ${city.name}?`,
       a: `This directory lists ${schools.length} Catholic ${schools.length === 1 ? "school" : "schools"} in ${city.name}, California${levels.length ? `: ${levels.map((l) => `${l.count} with ${LEVEL_LABEL[l.level].toLowerCase()} grades`).join(", ")}` : ""}.`,
     },
-    ...(top && top.reviews
+    ...(ranked && top && top.reviews
       ? [{ q: `Which Catholic school in ${city.name} has the most Google reviews?`, a: `${top.name} has the most Google reviews of the ${city.name} Catholic schools listed here, with ${top.reviews.toLocaleString("en-US")} reviews${top.rating != null ? ` and an average rating of ${top.rating.toFixed(1)}` : ""}.` }]
       : []),
     {
@@ -69,7 +70,6 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     },
   ];
 
-  const ranked = schools.length >= LISTICLE_MIN && schools.some((s) => (s.reviews || 0) > 0);
   return (
     <>
       <Breadcrumbs items={[{ href: "/cities", label: "Cities" }, { href: `/cities/${city.slug}`, label: city.name }]} />

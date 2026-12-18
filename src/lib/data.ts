@@ -83,10 +83,19 @@ export function score(school: School): number {
   return (r * n + prior * weight) / (n + weight);
 }
 
-/** Most ratings first, then score, as the directory standard asks. */
+/** Most ratings first, then score, as the directory standard asks. Google shows no reviews for most schools, so then: has a photo, then enrollment. */
+export function reviewedCount(list: School[]): number {
+  return list.filter((s) => (s.reviews || 0) > 0).length;
+}
+
+
 export function rankSchools(list: School[]): School[] {
   return [...list].sort(
-    (a, b) => (b.reviews || 0) - (a.reviews || 0) || score(b) - score(a) || a.name.localeCompare(b.name),
+    (a, b) => (b.reviews || 0) - (a.reviews || 0) ||
+      score(b) - score(a) ||
+      Number(Boolean(b.photo)) - Number(Boolean(a.photo)) ||
+      (b.students || 0) - (a.students || 0) ||
+      a.name.localeCompare(b.name),
   );
 }
 

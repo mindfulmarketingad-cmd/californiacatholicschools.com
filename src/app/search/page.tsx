@@ -98,7 +98,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <h1>{all.length ? result.heading : "Catholic school listings are coming soon"}</h1>
           <p className="serp-meta">
             {all.length
-              ? `${rows.length.toLocaleString("en-US")} ${rows.length === 1 ? "school" : "schools"}${result.origin ? ", closest first" : ", most reviewed first"}.`
+              ? `${rows.length.toLocaleString("en-US")} ${rows.length === 1 ? "school" : "schools"}${result.origin ? ", closest first" : ", most reviewed and largest first"}.`
               : "We are adding every Catholic school in California. The comparer, FAQ and guide below already work."}
             {cityPage ? (
               <>

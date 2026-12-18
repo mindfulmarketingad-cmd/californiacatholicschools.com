@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { SchoolResult } from "@/components/SchoolResult";
 import { SchoolSearch } from "@/components/SchoolSearch";
-import { getSchools, rankSchools } from "@/lib/data";
+import { getSchools, rankSchools, reviewedCount } from "@/lib/data";
 import { LEVEL_PLURAL, gradesLabel } from "@/lib/grades";
 import { itemList, pageMetadata } from "@/lib/seo";
 import type { GradeLevel } from "@/lib/types";
@@ -19,7 +19,7 @@ export const metadata = pageMetadata({
 export default function ListingsHub() {
   const schools = rankSchools(getSchools());
   const top = schools.slice(0, 10);
-  const reviewed = schools.some((s) => (s.reviews || 0) > 0);
+  const reviewed = reviewedCount(schools) >= 10;
   const levels: GradeLevel[] = ["high", "elementary", "middle", "preschool"];
   const byCity = new Map<string, typeof schools>();
   for (const s of [...schools].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name))) {

@@ -34,7 +34,7 @@ export function faqItems(count: { listed: number }): FaqItem[] {
     },
     {
       q: "How are schools ordered on this site?",
-      a: "Lists put the schools with the most Google ratings first, then the highest average rating. Grade spans and enrollment come from the federal private school survey when a school matches it. We never invent ratings, tuition or test scores.",
+      a: "Schools with the most Google ratings come first. Google shows no reviews for most schools, so after that, schools with photos and larger enrollment come first. Grade spans and enrollment come from the federal private school survey when a school matches it. We never invent ratings, tuition or test scores.",
     },
     {
       q: "How do I add or update my school's listing?",

@@ -84,7 +84,7 @@ function matchNces(name: string, zip: string, phone: string): Nces | null {
 }
 
 const rows = files.flatMap((file) => parseCsv(readFileSync(file, "utf8")));
-let skipped = { state: 0, notCatholic: 0, closed: 0, dupe: 0 };
+let skipped = { state: 0, notCatholic: 0, closed: 0, tempClosed: 0, notASchool: 0, dupe: 0 };
 const out: School[] = [...existing];
 const seenIds = new Set(existing.map((s) => s.id));
 const seenNameAddr = new Set(existing.map((s) => `${canonical(s.name)}|${canonical(s.street)}`));
@@ -105,6 +105,10 @@ for (const row of rows) {
     skipped.closed++;
     continue;
   }
+  if (status === "CLOSED_TEMPORARILY") {
+    skipped.tempClosed++;
+    continue;
+  }
   const phone = pick(row, "phone").replace(/[^\d+]/g, "");
   const matched = matchNces(name, zip, phone);
   const typeText = `${pick(row, "category", "type")} ${pick(row, "subtypes")}`.toLowerCase();
@@ -112,6 +116,18 @@ for (const row of rows) {
   // Keep a row only when the federal survey lists it as a Catholic school, or Google calls it Catholic and a school.
   if (!matched && !(looksSchool && (/catholic/.test(typeText) || /catholic/i.test(name)))) {
     skipped.notCatholic++;
+    continue;
+  }
+  // Churches, diocese offices, universities and religion classes are not schools; other faiths' schools are not Catholic.
+  const mainType = pick(row, "category", "type").toLowerCase();
+  const notSchool =
+    /\b(department|office|superintendent|university|school of religion|school-religion|religious education|faith formation|extended care|science lab|collaborative|educational network|convent|onward scholars|calvary)\b/i.test(name) ||
+    (/(?<!the )\b(baptist|lutheran|methodist|presbyterian|adventist|episcopal|foursquare)\b/i.test(name) && !/catholic/i.test(name)) ||
+    (/\bchristian\b/i.test(name) && !/catholic/i.test(name)) ||
+    (/church$/.test(mainType) && !/school|academy|preschool/i.test(name));
+  const churchOnly = /church$/.test(mainType) && !/school|academy|preschool/i.test(name);
+  if ((notSchool && !matched) || churchOnly) {
+    skipped.notASchool++;
     continue;
   }
   const id = pick(row, "place_id", "google_id") || `${canonical(name)}-${zip}`;

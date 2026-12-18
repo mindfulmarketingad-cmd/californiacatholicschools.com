@@ -23,7 +23,7 @@ export default function About() {
         </ul>
         {meta.importedAt ? <p>Listings last updated {new Date(meta.importedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</p> : null}
         <h2>How lists are ordered</h2>
-        <p>Schools with the most Google ratings come first, then the highest average rating. Featured placements are always labeled and never change the ranked order.</p>
+        <p>Schools with the most Google ratings come first, then the highest average rating. Google shows no reviews for most schools, so after that, schools with photos and larger enrollment come first. Featured placements are always labeled and never change the ranked order.</p>
         <h2>Fix a listing</h2>
         <p>
           School staff can claim and update a listing on our <Link href="/partnerships#claim">Partnerships page</Link>.
