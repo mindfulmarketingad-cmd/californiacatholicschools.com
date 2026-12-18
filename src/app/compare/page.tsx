@@ -7,6 +7,8 @@ export const metadata = pageMetadata({
   title: "Compare California Catholic Schools Side by Side | CaliforniaCatholicSchools.org",
   description: "Compare up to three California Catholic schools side by side: grades, enrollment, Google rating, reviews and distance.",
   path: "/compare",
+  // A tool page that only fills in once schools are picked; kept out of search results.
+  noindex: true,
 });
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {

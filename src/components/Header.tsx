@@ -9,6 +9,7 @@ import { STORE_URL } from "@/lib/site";
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/cities", label: "Cities" },
+  { href: "/counties", label: "Counties" },
   { href: "/listings", label: "Listings" },
   { href: "/compare", label: "Compare" },
   { href: "/guides/how-to-choose-a-catholic-school", label: "Guide" },

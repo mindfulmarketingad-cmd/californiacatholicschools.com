@@ -26,6 +26,7 @@ export function Footer() {
             <ul>
               <li><Link href="/search">Search schools</Link></li>
               <li><Link href="/cities">Schools by city</Link></li>
+              <li><Link href="/counties">Schools by county</Link></li>
               <li><Link href="/listings">All listings</Link></li>
               <li><Link href="/compare">Compare schools</Link></li>
             </ul>

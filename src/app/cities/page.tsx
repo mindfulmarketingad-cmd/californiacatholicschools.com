@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SchoolSearch } from "@/components/SchoolSearch";
 import { counties, getCities } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
+import { slugify } from "@/lib/text";
 
 export const revalidate = 86400;
 
@@ -78,10 +79,13 @@ export default function CitiesHub() {
             {countyList.length ? (
               <section className="section">
                 <h2>By county</h2>
+                <p style={{ color: "var(--slate)", marginTop: 0 }}>
+                  Smaller cities are grouped on their county page. <Link href="/counties">See counties by diocese</Link>.
+                </p>
                 <ul className="city-grid">
                   {countyList.map((c) => (
                     <li key={c.name}>
-                      <Link href={`/search?q=${encodeURIComponent(`Catholic schools in ${c.name} County`)}`}>
+                      <Link href={`/counties/${slugify(c.name)}`}>
                         {c.name} County <span>{c.count}</span>
                       </Link>
                     </li>

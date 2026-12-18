@@ -7,7 +7,8 @@ import { MapPins } from "@/components/MapPins";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { directionsUrl } from "@/components/SchoolResult";
 import { Tile } from "@/components/Tile";
-import { getSchool, getSchools, nearestSchools, schoolsInCity } from "@/lib/data";
+import { countySlug, getSchool, getSchools, isListingIndexable, nearestHighSchool, nearestSchools, schoolsInCity } from "@/lib/data";
+import { dioceseFor } from "@/lib/dioceses";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
 import { WEEK } from "@/lib/hours";
 import { pageMetadata } from "@/lib/seo";
@@ -32,6 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: `${s.name} is a Catholic school in ${s.city}, California.${bits ? ` ${bits}.` : ""} Address, phone, hours, map and nearby Catholic schools.`,
     path: `/listings/${s.slug}`,
     image: s.photo || undefined,
+    // Hidden from search until the school claims and builds out its page (data/claimed.json).
+    noindex: !isListingIndexable(s.slug),
   });
 }
 
@@ -41,6 +44,8 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
   if (!s) notFound();
   const sameCity = schoolsInCity(s.citySlug).filter((o) => o.slug !== s.slug);
   const near = s.latitude != null && s.longitude != null ? nearestSchools(s.latitude, s.longitude, 13).filter((n) => n.school.slug !== s.slug).slice(0, 12) : [];
+  const diocese = dioceseFor(s.county);
+  const nearHigh = !s.levels.includes("high") && s.latitude != null && s.longitude != null ? nearestHighSchool(s.latitude, s.longitude, new Set([s.slug])) : null;
   const hasHours = Object.keys(s.hours || {}).length > 0;
   const tel = s.phone.replace(/[^\d+]/g, "");
   const schema = {
@@ -77,7 +82,14 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
           </div>
           <h1>{s.name}</h1>
           <p style={{ color: "var(--slate)", margin: "6px 0 0" }}>
-            Catholic school in {s.city}, California{s.county ? ` · ${s.county} County` : ""}
+            Catholic school in {s.city}, California
+            {s.county ? (
+              <>
+                {" · "}
+                <Link href={`/counties/${countySlug(s.county)}`}>{s.county} County</Link>
+              </>
+            ) : null}
+            {diocese ? ` · ${diocese}` : ""}
           </p>
           <div className="tags" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
             {s.rating != null && s.reviews ? (
@@ -110,6 +122,14 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
                 <Link href={`/cities/${s.citySlug}`}>{s.city}</Link>
               </span>
             </div>
+            {nearHigh ? (
+              <div className="fact">
+                <b>Nearest Catholic high school</b>
+                <span>
+                  {nearHigh.slug ? <Link href={`/listings/${nearHigh.slug}`}>{nearHigh.name}</Link> : `${nearHigh.name}, ${nearHigh.city}`} ({nearHigh.miles.toFixed(1)} mi)
+                </span>
+              </div>
+            ) : null}
           </div>
           <div className="acts" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {s.website ? (

@@ -1,5 +1,7 @@
 import { readFileSync } from "fs";
 import path from "path";
+import { dioceseFor } from "./dioceses";
+import { levelsFromGrades } from "./grades";
 import { haversineMiles, slugify, titleCase } from "./text";
 import type { DataMeta, School } from "./types";
 
@@ -125,4 +127,119 @@ export function counties(): { name: string; count: number }[] {
   const map = new Map<string, number>();
   for (const school of getSchools()) if (school.county) map.set(school.county, (map.get(school.county) || 0) + 1);
   return [...map.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+}
+
+export type County = { name: string; slug: string; count: number; diocese: string; cities: City[] };
+
+export function getCounties(): County[] {
+  const cities = getCities();
+  const map = new Map<string, County>();
+  for (const school of getSchools()) {
+    if (!school.county) continue;
+    const slug = slugify(school.county);
+    const county = map.get(slug) || { name: school.county, slug, count: 0, diocese: dioceseFor(school.county), cities: [] };
+    county.count += 1;
+    map.set(slug, county);
+  }
+  for (const county of map.values()) {
+    const slugs = new Set(getSchools().filter((s) => s.county === county.name).map((s) => s.citySlug));
+    county.cities = cities.filter((c) => slugs.has(c.slug));
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/**
+ * A county page is worth indexing when it lists at least `min` schools and is not just a copy of one
+ * city page (San Francisco is both a city and a county, so its county page would repeat the city page).
+ */
+export function isCountyIndexable(county: County, min: number): boolean {
+  if (county.count < min) return false;
+  const biggest = county.cities[0]?.count || 0;
+  return biggest / county.count < 0.8;
+}
+
+export function getCounty(slug: string): County | undefined {
+  return getCounties().find((c) => c.slug === slug);
+}
+
+export function countySlug(name: string): string {
+  return slugify(name);
+}
+
+export function schoolsInCounty(name: string): School[] {
+  return rankSchools(getSchools().filter((s) => s.county === name));
+}
+
+let claimedCache: Set<string> | null = null;
+/**
+ * Listing pages are hidden from search engines (noindex, follow) until the school claims its page
+ * and it has been built out. To make a listing indexable, add its slug to data/claimed.json.
+ */
+export function isListingIndexable(slug: string): boolean {
+  if (!claimedCache) {
+    try {
+      claimedCache = new Set(readJson<{ indexable: string[] }>("claimed.json").indexable || []);
+    } catch {
+      claimedCache = new Set();
+    }
+  }
+  return claimedCache.has(slug);
+}
+
+type NcesRow = { id: string; name: string; street: string; city: string; zip: string; county: string; students: number | null; grades: string };
+let ncesHighCache: { name: string; city: string; county: string; id: string; lat: number; lng: number }[] | null = null;
+
+/** High schools (grades reaching 9th or above) in the federal survey, placed at their ZIP's center. */
+function ncesHighSchools() {
+  if (!ncesHighCache) {
+    const rows = readJson<{ schools: NcesRow[] }>("nces.json").schools;
+    const zips = gazetteer().zips;
+    ncesHighCache = rows
+      .filter((r) => levelsFromGrades(r.grades).includes("high"))
+      .flatMap((r) => {
+        const z = zips.get(r.zip);
+        return z ? [{ name: surveyName(r.name), city: r.city, county: r.county, id: r.id, lat: z.lat, lng: z.lng }] : [];
+      });
+  }
+  return ncesHighCache;
+}
+
+function surveyName(raw: string): string {
+  return titleCase(raw)
+    .replace(/\bSt\b(?!\.)/g, "St.")
+    .replace(/\b(Of|The|And)\b/g, (w) => w.toLowerCase())
+    .replace(/^the/, "The")
+    .replace(/\b(\w+) S\b/g, "$1's")
+    .replace(/\b(los|las|la) (Angeles|Altos|Gatos|Vegas|Mesa|Habra|Verne|Puente|Jolla|Crescenta)\b/g, (_, a: string, b: string) => `${a[0].toUpperCase()}${a.slice(1)} ${b}`);
+}
+
+export type NearHigh = { name: string; city: string; miles: number; slug: string | null };
+
+/**
+ * Closest Catholic high school: from this directory's listings, or from the federal survey's full
+ * California list when the school is not listed here yet (then distance is to its ZIP's center).
+ */
+export function nearestHighSchool(lat: number, lng: number, exclude: Set<string> = new Set()): NearHigh | null {
+  const listed = nearestSchools(lat, lng, 400).find((n) => n.school.levels.includes("high") && !exclude.has(n.school.slug));
+  const listedIds = new Set(getSchools().map((s) => s.ncesId).filter(Boolean));
+  const survey = ncesHighSchools()
+    .filter((h) => !listedIds.has(h.id))
+    .map((h) => ({ h, miles: haversineMiles(lat, lng, h.lat, h.lng) }))
+    .sort((a, b) => a.miles - b.miles)[0];
+  const best: NearHigh[] = [];
+  if (listed) best.push({ name: listed.school.name, city: listed.school.city, miles: listed.miles, slug: listed.school.slug });
+  if (survey) best.push({ name: survey.h.name, city: titleCase(survey.h.city), miles: survey.miles, slug: null });
+  return best.sort((a, b) => a.miles - b.miles)[0] || null;
+}
+
+/** High schools the federal survey lists in a city that this directory does not list yet. */
+export function surveyHighSchoolsIn(cityName: string): string[] {
+  const listedIds = new Set(getSchools().map((s) => s.ncesId).filter(Boolean));
+  const key = slugify(cityName);
+  return ncesHighSchools().filter((h) => slugify(h.city) === key && !listedIds.has(h.id)).map((h) => h.name);
+}
+
+export function surveyHighSchoolsInCounty(county: string): string[] {
+  const listedIds = new Set(getSchools().map((s) => s.ncesId).filter(Boolean));
+  return ncesHighSchools().filter((h) => h.county === county && !listedIds.has(h.id)).map((h) => `${h.name} (${titleCase(h.city)})`);
 }
