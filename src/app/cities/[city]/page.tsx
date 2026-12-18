@@ -79,7 +79,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             mode="home"
             heading={
               <>
-                Find <em>Catholic Schools</em> in {city.name}
+                Find <em>Catholic Schools</em> In {city.name}, California ({new Date().getFullYear()})
               </>
             }
             placeholder={`Search ${city.name} schools by name or grade`}
