@@ -25,7 +25,11 @@ const fixName = (n: string) =>
     .replace(/\bOf\b/g, "of")
     .replace(/\bThe\b(?!^)/g, "the")
     .replace(/^the/, "The")
-    .replace(/\bAnd\b/g, "and");
+    .replace(/\bAnd\b/g, "and")
+    .replace(/\b(Lady|Mary|Michael|Patrick|Joseph|Anne|Ann|Peter|Paul|John|Jude|Mark|Luke)s\b/g, "$1's")
+    .replace(/\b(\w+) S\b/g, "$1's")
+    .replace(/\bSt\. la\b/g, "St. La")
+    .replace(/\bJserra\b/g, "JSerra");
 
 const used = new Set<string>();
 let seed = 7;

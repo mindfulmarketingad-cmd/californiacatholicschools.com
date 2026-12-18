@@ -19,6 +19,7 @@ export const metadata = pageMetadata({
 export default function ListingsHub() {
   const schools = rankSchools(getSchools());
   const top = schools.slice(0, 10);
+  const reviewed = schools.some((s) => (s.reviews || 0) > 0);
   const levels: GradeLevel[] = ["high", "elementary", "middle", "preschool"];
   const byCity = new Map<string, typeof schools>();
   for (const s of [...schools].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name))) {
@@ -32,7 +33,7 @@ export default function ListingsHub() {
           <h1>California Catholic school listings</h1>
           <p>
             {schools.length
-              ? `${schools.length.toLocaleString("en-US")} Catholic schools, from parish preschools to college prep high schools. The most reviewed are first.`
+              ? `${schools.length.toLocaleString("en-US")} Catholic schools, from parish preschools to college prep high schools.${reviewed ? " The most reviewed are first." : ""}`
               : "Listings are being added now. Each school will get its own page with grades, location, hours and Google rating."}
           </p>
         </div>
@@ -48,6 +49,7 @@ export default function ListingsHub() {
                 </Link>
               ))}
             </div>
+            {reviewed ? (
             <section className="section" style={{ paddingTop: 10 }}>
               <h2>Most reviewed Catholic schools in California</h2>
               <ol className="results">
@@ -56,6 +58,7 @@ export default function ListingsHub() {
                 ))}
               </ol>
             </section>
+            ) : null}
             <section className="section">
               <h2>Every listing by city</h2>
               <div className="grid-cards">
@@ -76,7 +79,7 @@ export default function ListingsHub() {
                 ))}
               </div>
             </section>
-            <JsonLd data={itemList("Most reviewed Catholic schools in California", top)} />
+            {reviewed ? <JsonLd data={itemList("Most reviewed Catholic schools in California", top)} /> : null}
           </>
         ) : (
           <div className="empty">

@@ -56,7 +56,7 @@ export default function Home() {
             )}
           </p>
         </div>
-        <SchoolCarousel schools={top} heading="Most reviewed Catholic schools in California" allHref="/listings" />
+        <SchoolCarousel schools={top} heading={top.some((s) => (s.reviews || 0) > 0) ? "Most reviewed Catholic schools in California" : "Catholic schools in California"} allHref="/listings" />
       </section>
       {cities.length ? (
         <section className="section band">

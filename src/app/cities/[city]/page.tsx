@@ -69,6 +69,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     },
   ];
 
+  const ranked = schools.length >= LISTICLE_MIN && schools.some((s) => (s.reviews || 0) > 0);
   return (
     <>
       <Breadcrumbs items={[{ href: "/cities", label: "Cities" }, { href: `/cities/${city.slug}`, label: city.name }]} />
@@ -100,9 +101,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       <div className="wrap" style={{ display: "grid", gap: 8 }}>
         <section className="section" id="list" aria-labelledby="list-h">
           <h2 id="list-h">
-            {schools.length >= LISTICLE_MIN ? `The ${schools.length} Catholic schools in ${city.name}, ranked by Google reviews` : `Catholic schools in ${city.name}`}
+            {ranked ? `The ${schools.length} Catholic schools in ${city.name}, ranked by Google reviews` : `Catholic schools in ${city.name}`}
           </h2>
-          <p className="lede">Schools with the most Google ratings come first. Grades and enrollment are from the federal private school survey when the school matched it.</p>
+          <p className="lede">{ranked ? "Schools with the most Google ratings come first. " : ""}Grades and enrollment are from the federal private school survey when the school matched it.</p>
           {pins.length ? (
             <div className="pack" style={{ marginBottom: 16 }}>
               <MapPins pins={pins} />
@@ -110,7 +111,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           ) : null}
           <ol className="results">
             {schools.map((school, i) => (
-              <SchoolResult key={school.slug} school={school} rank={i + 1} showRank={schools.length >= LISTICLE_MIN} />
+              <SchoolResult key={school.slug} school={school} rank={i + 1} showRank={ranked} />
             ))}
           </ol>
         </section>
