@@ -51,6 +51,7 @@ export function SchoolResult({ school, rank, miles, showRank = false }: { school
             </span>
           ) : null}
           {school.grades ? <span className="pill grade">Grades {gradesLabel(school.grades)}</span> : null}
+          {school.students != null ? <span className="pill grade">{school.students.toLocaleString("en-US")} students</span> : null}
           {school.levels.slice(0, 3).map((level) => (
             <span key={level} className="pill level">
               {LEVEL_LABEL[level]}
