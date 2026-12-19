@@ -6,12 +6,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { MapPins } from "@/components/MapPins";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { directionsUrl } from "@/components/SchoolResult";
+import { NearbyGrid } from "@/components/NearbyGrid";
 import { Tile } from "@/components/Tile";
 import { countySlug, getSchool, getSchools, isListingIndexable, nearestHighSchool, nearestSchools, schoolsInCity } from "@/lib/data";
 import { dioceseFor } from "@/lib/dioceses";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
 import { WEEK } from "@/lib/hours";
 import { pageMetadata } from "@/lib/seo";
+import { schoolSummary } from "@/lib/summary";
 import { absoluteUrl } from "@/lib/site";
 import { formatPhone } from "@/lib/text";
 import { toCarousel } from "@/lib/view";
@@ -46,6 +48,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
   const near = s.latitude != null && s.longitude != null ? nearestSchools(s.latitude, s.longitude, 13).filter((n) => n.school.slug !== s.slug).slice(0, 12) : [];
   const diocese = dioceseFor(s.county);
   const nearHigh = !s.levels.includes("high") && s.latitude != null && s.longitude != null ? nearestHighSchool(s.latitude, s.longitude, new Set([s.slug])) : null;
+  const summary = schoolSummary(s);
   const hasHours = Object.keys(s.hours || {}).length > 0;
   const tel = s.phone.replace(/[^\d+]/g, "");
   const schema = {
@@ -103,6 +106,10 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
               </span>
             ))}
           </div>
+          <section className="school-summary" aria-label={`About ${s.name}`}>
+            <h2>About {s.name}</h2>
+            <p>{summary}</p>
+          </section>
           <div className="facts">
             <div className="fact">
               <b>Grades</b>
@@ -149,7 +156,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
           </div>
           {s.about ? (
             <section className="prose" style={{ marginTop: 22 }}>
-              <h2>About {s.name}</h2>
+              <h2>From the school</h2>
               <p>{s.about}</p>
             </section>
           ) : null}
@@ -208,15 +215,9 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         <div className="wrap">
           <section className="section">
             <h2>Nearby Catholic schools</h2>
-            <ul className="city-grid">
-              {near.map(({ school, miles }) => (
-                <li key={school.slug}>
-                  <Link href={`/listings/${school.slug}`}>
-                    {school.name} <span>{miles.toFixed(1)} mi</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <NearbyGrid
+              items={near.map(({ school, miles }) => ({ slug: school.slug, name: school.name, city: school.city, photo: school.photo, grades: gradesLabel(school.grades), miles }))}
+            />
             <p style={{ marginTop: 14 }}>
               <Link className="btn" href={`/compare?s=${[s.slug, ...near.slice(0, 2).map((n) => n.school.slug)].join(",")}`}>
                 Compare with the two closest

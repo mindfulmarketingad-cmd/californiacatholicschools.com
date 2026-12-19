@@ -10,6 +10,7 @@ import { faqItems } from "@/content/faq";
 import { GUIDE_QUESTIONS } from "@/content/guide";
 import { getCities, getSchools } from "@/lib/data";
 import { answer, didYouMean, type Place } from "@/lib/search";
+import { relatedSearches } from "@/lib/related";
 import { pageMetadata } from "@/lib/seo";
 import { serverIndex } from "@/lib/server-index";
 import type { GradeLevel, School } from "@/lib/types";
@@ -71,6 +72,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const where = whereText(result.place);
   const cityPage = result.place?.kind === "city" && result.place.listed ? `/cities/${result.place.slug}` : "";
   const cities = getCities().slice(0, 12);
+  const related = all.length ? relatedSearches(index, q, result, rows[0]?.school.citySlug || "") : [];
 
   return (
     <div className="serp">
@@ -167,6 +169,24 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <h3>No schools found</h3>
               <p>Try a city name, a ZIP code, or a grade level like “high school”.</p>
             </div>
+          ) : null}
+          {related.length ? (
+            <section className="related" aria-label="Similar searches">
+              <h2>Similar searches</h2>
+              <ul>
+                {related.map((r) => (
+                  <li key={r}>
+                    <Link href={`/search?${new URLSearchParams({ q: r }).toString()}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                      </svg>
+                      {r}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
 
           <Comparer />
