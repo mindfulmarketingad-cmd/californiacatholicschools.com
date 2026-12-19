@@ -6,6 +6,7 @@ import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { MapPins } from "@/components/MapPins";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
+import { ListFilters } from "@/components/ListFilters";
 import { SchoolResult } from "@/components/SchoolResult";
 import { SchoolSearch } from "@/components/SchoolSearch";
 import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount, surveyHighSchoolsIn } from "@/lib/data";
@@ -200,7 +201,17 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               <MapPins pins={pins} />
             </div>
           ) : null}
-          <ol className="results">
+          {schools.length >= 4 ? (
+            <ListFilters
+              listId="city-results"
+              levels={[...new Set(schools.flatMap((x) => x.levels))]}
+              total={schools.length}
+              hasSizes={schools.filter((x) => x.students != null).length >= 3}
+              hasHours={schools.some((x) => Object.keys(x.hours || {}).length > 0)}
+              defaultLabel={ranked ? "Most reviewed" : "Recommended"}
+            />
+          ) : null}
+          <ol className="results" id="city-results">
             {schools.map((school, i) => (
               <SchoolResult key={school.slug} school={school} rank={i + 1} showRank={ranked} />
             ))}

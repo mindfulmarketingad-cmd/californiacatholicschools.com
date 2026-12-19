@@ -16,7 +16,16 @@ export function directionsUrl(s: School): string {
 export function SchoolResult({ school, rank, miles, showRank = false }: { school: School; rank?: number; miles?: number | null; showRank?: boolean }) {
   const cls = showRank && rank === 1 ? "result rank-1" : showRank && rank === 2 ? "result rank-2" : "result";
   return (
-    <li className={cls}>
+    <li
+      className={cls}
+      data-levels={school.levels.join(" ")}
+      data-students={school.students ?? ""}
+      data-name={school.name}
+      data-lat={school.latitude ?? ""}
+      data-lng={school.longitude ?? ""}
+      data-hours={Object.keys(school.hours || {}).length ? JSON.stringify(school.hours) : ""}
+      data-rank={rank ?? ""}
+    >
       <div className="thumb">
         <Tile />
         {school.photo ? (

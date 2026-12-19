@@ -384,3 +384,21 @@ img { max-width: 100%; height: auto; }
 .related a:hover { background: var(--white); box-shadow: var(--shadow); }
 .related svg { flex: none; width: 16px; height: 16px; opacity: .6; }
 @media (max-width: 560px) { .related ul { grid-template-columns: 1fr; } }
+
+/* City page list filters */
+.list-filters { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; display: grid; gap: 10px; }
+.lf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-chips button { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600; cursor: pointer; color: inherit; }
+.lf-chips button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.lf-selects { display: flex; flex-wrap: wrap; gap: 10px; }
+.lf-selects label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: .03em; flex: 1 1 180px; }
+.lf-selects select { font: inherit; font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink, inherit); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--white); min-height: 42px; }
+.lf-count { margin: 0; font-size: 14px; color: var(--slate); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lf-clear { background: none; border: 0; padding: 0; color: var(--blue-dark); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 14px; }
+.lf-empty { margin: 0; font-weight: 600; }
+.results li[hidden] { display: none; }
+@media (max-width: 560px) {
+  .lf-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 2px; }
+  .lf-chips::-webkit-scrollbar { display: none; }
+  .lf-chips button { flex: none; }
+}
