@@ -38,7 +38,7 @@ export function faqItems(count: { listed: number }): FaqItem[] {
     },
     {
       q: "How do I add or update my school's listing?",
-      a: "School staff can claim a listing for free and send updates on our Partnerships page. That page also explains featured placement and other ways to work with us.",
+      a: "School staff can request a Verified School Listing or send corrections on our Partnerships page. You can also use the contact form.",
     },
   ];
 }

@@ -221,7 +221,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
           <div className="card">
             <h2>Run a Catholic school?</h2>
-            <p>Claim your free listing, update your details, or ask about featured placement.</p>
+            <p>Verify your listing, add admissions details, or ask about website and Google Business Profile care.</p>
             <p style={{ marginTop: 10 }}>
               <Link className="btn pink" href="/partnerships">
                 Partnerships

@@ -403,9 +403,50 @@ img { max-width: 100%; height: auto; }
   .lf-chips button { flex: none; }
 }
 
+/* Partnerships, contact and inquiry forms */
+.hero .kicker { margin-bottom: 10px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hero-actions .btn { text-decoration: none; }
+.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.plan { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.plan.featured { border-color: #b9d8ff; box-shadow: var(--shadow); }
+.plan-kicker { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-dark); }
+.plan h2 { font-size: 28px; color: var(--blue-ink); }
+.plan p { margin: 0; color: var(--slate); }
+.plan .checklist { margin: 4px 0 0; }
+.price-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.price-list li { display: flex; justify-content: space-between; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.price-list span { font-weight: 800; color: var(--blue-ink); }
+.plan-cta { margin-top: auto; padding-top: 8px; }
+.claim-band { border-radius: 16px; padding: 24px; scroll-margin-top: 88px; }
+#verified, #care { scroll-margin-top: 88px; }
+.inquiry-form { display: grid; gap: 14px; max-width: 720px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.inquiry-form label, .interest-set { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--blue-ink); }
+.inquiry-form input, .inquiry-form select, .inquiry-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 500 15px var(--font-sans); color: var(--ink); background: var(--white); }
+.inquiry-form textarea { resize: vertical; min-height: 110px; }
+.inquiry-form input[aria-invalid="true"], .inquiry-form textarea[aria-invalid="true"] { border-color: var(--pink); }
+.interest-set { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--white); }
+.interest-set legend { padding: 0 4px; }
+.check { display: flex !important; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.check input { width: auto; }
+.optional { font-weight: 500; color: var(--slate); }
+.field-error { color: var(--pink-dark); font-weight: 600; font-size: 13px; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.form-help { margin: 0; color: var(--slate); font-size: 13.5px; }
+.form-status { margin: 0; padding: 10px 12px; border-radius: 10px; font-weight: 600; }
+.form-status.success { background: #e6f6ec; color: #18794e; }
+.form-status.error { background: #fdecef; color: #b4234a; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.contact-grid h2 { font-size: 22px; margin-bottom: 10px; color: var(--blue-ink); }
+@media (max-width: 820px) {
+  .plan-grid, .form-grid, .contact-grid { grid-template-columns: 1fr; }
+}
+
 /* City listicle pages */
 .listicle-page { padding-bottom: 12px; }
-.listicle-hero .kicker { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-dark); }
+.kicker, .listicle-hero .kicker { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-dark); }
 .listicle-hero p + p { margin-top: 12px; }
 .listicle-hero a { color: var(--blue-dark); text-decoration: underline; text-underline-offset: 2px; }
 .listicle-toc { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 10px; margin: 8px 0 8px; }

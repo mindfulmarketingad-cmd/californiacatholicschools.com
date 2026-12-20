@@ -26,7 +26,7 @@ export default function About() {
         <p>Schools with the most Google ratings come first, then the highest average rating. Google shows no reviews for most schools, so after that, schools with photos and larger enrollment come first. Featured placements are always labeled and never change the ranked order.</p>
         <h2>Fix a listing</h2>
         <p>
-          School staff can claim and update a listing on our <Link href="/partnerships#claim">Partnerships page</Link>.
+          School staff can verify a listing or send corrections on our <Link href="/partnerships#claim">Partnerships page</Link>, or write through the <Link href="/contact">contact page</Link>.
         </p>
       </div>
     </>

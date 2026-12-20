@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/compare", label: "Compare" },
   { href: "/guides/how-to-choose-a-catholic-school", label: "Guide" },
   { href: "/partnerships", label: "Partnerships" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
