@@ -42,7 +42,7 @@ function gradeSpan(grades: string): number | null {
   return lo == null || hi == null || hi < lo ? null : hi - lo + 1;
 }
 
-function kindPhrase(s: School): string {
+export function kindPhrase(s: School): string {
   const g = s.grades;
   if (g) {
     const label = gradesLabel(g);
@@ -216,4 +216,27 @@ export function schoolSummary(s: School): string {
   // Keep under 100 words by dropping the least important sentences from the end.
   while (words(out.join(" ")) > 100 && out.length > 2) out.splice(out.length - 1, 1);
   return out.join(" ");
+}
+
+/** Short, data-only highlight for a city listicle card. Missing fields are left out. */
+export function schoolHighlight(s: School): string {
+  const diocese = dioceseFor(s.county);
+  const kind = kindPhrase(s);
+  const place = s.street || s.address;
+  const parts = [
+    `${s.name} is a Catholic ${kind}${place ? ` at ${place}` : ""} in ${s.city}${s.county ? `, ${s.county} County` : ""}${diocese ? `, within the ${diocese}` : ""}.`,
+  ];
+  if (s.students != null) {
+    parts.push(`It reported ${s.students.toLocaleString("en-US")} students in the 2023–24 federal private school survey.`);
+  } else if (!s.grades && s.category) {
+    parts.push(`Google lists the campus as a ${s.category.toLowerCase()}.`);
+  }
+  if (s.rating != null && s.reviews) {
+    parts.push(`Google reviewers rate it ${s.rating.toFixed(1)} from ${s.reviews.toLocaleString("en-US")} ${s.reviews === 1 ? "review" : "reviews"}.`);
+  }
+  const phone = s.phone ? formatPhone(s.phone) : "";
+  if (phone && s.website) parts.push(`For tuition, openings or a tour, call ${phone} or visit the school website.`);
+  else if (phone) parts.push(`For tuition, openings or a tour, call ${phone}.`);
+  else if (s.website) parts.push("For tuition, openings or a tour, use the school's website.");
+  return parts.join(" ");
 }

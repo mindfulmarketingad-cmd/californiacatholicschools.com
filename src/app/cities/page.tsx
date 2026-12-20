@@ -29,7 +29,7 @@ export default function CitiesHub() {
           <h1>Catholic schools by city</h1>
           <p>
             {cities.length
-              ? `${cities.length.toLocaleString("en-US")} California cities with at least one Catholic school. Pick a city to search its schools, see them on a map and compare them.`
+              ? `${cities.length.toLocaleString("en-US")} California cities with at least one Catholic school. Pick a city to read its numbered school list, see campuses on a map and compare them.`
               : "City pages open as school listings are added. Search below or read the guide in the meantime."}
           </p>
         </div>
