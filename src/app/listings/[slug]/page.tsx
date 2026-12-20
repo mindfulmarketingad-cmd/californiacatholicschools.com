@@ -163,7 +163,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
           <p className="source-note" style={{ marginTop: 18 }}>
             Address, hours and rating are from Google.{s.ncesId ? ` Grades and enrollment are from the U.S. Department of Education 2023–24 Private School Survey (school ID ${s.ncesId}).` : ""} Is something wrong?{" "}
             <Link href="/partnerships#claim" style={{ textDecoration: "underline" }}>
-              Claim and update this listing
+              Verify or update this listing
             </Link>
             .
           </p>

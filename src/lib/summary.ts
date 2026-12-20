@@ -7,7 +7,6 @@
 import { getSchools, nearestHighSchool, nearestSchools, schoolsInCity, schoolsInCounty } from "./data";
 import { dioceseFor } from "./dioceses";
 import { gradesLabel } from "./grades";
-import { formatPhone } from "./text";
 import type { School } from "./types";
 
 const ORDINAL = ["largest", "second-largest", "third-largest", "fourth-largest", "fifth-largest"];
@@ -178,14 +177,6 @@ function nextStepSentence(s: School, seed: string): string {
   ]);
 }
 
-function contactSentence(s: School, seed: string): string {
-  const phone = s.phone ? formatPhone(s.phone) : "";
-  if (phone && s.website) return pick(seed + "k", [`To ask about tuition, openings or a tour, call ${phone} or visit the school's website.`, `Tuition, openings and tours are best confirmed directly: call ${phone} or use the school's website.`]);
-  if (phone) return `To ask about tuition, openings or a tour, call the office at ${phone}.`;
-  if (s.website) return "To ask about tuition, openings or a tour, use the contact details on the school's website.";
-  return "";
-}
-
 export function schoolSummary(s: School): string {
   const seed = s.slug;
   const diocese = dioceseFor(s.county);
@@ -197,7 +188,7 @@ export function schoolSummary(s: School): string {
   ]);
 
   const required = [intro, sizeSentence(s, seed), neighborSentence(s, seed), nextStepSentence(s, seed)].filter(Boolean);
-  const optional = [hoursSentence(s, seed), contactSentence(s, seed)].filter(Boolean);
+  const optional = [hoursSentence(s, seed)].filter(Boolean);
   const inCity = schoolsInCity(s.citySlug).length;
   const inCounty = schoolsInCounty(s.county);
   const countyCities = new Set(inCounty.map((x) => x.citySlug)).size;
@@ -234,9 +225,5 @@ export function schoolHighlight(s: School): string {
   if (s.rating != null && s.reviews) {
     parts.push(`Google reviewers rate it ${s.rating.toFixed(1)} from ${s.reviews.toLocaleString("en-US")} ${s.reviews === 1 ? "review" : "reviews"}.`);
   }
-  const phone = s.phone ? formatPhone(s.phone) : "";
-  if (phone && s.website) parts.push(`For tuition, openings or a tour, call ${phone} or visit the school website.`);
-  else if (phone) parts.push(`For tuition, openings or a tour, call ${phone}.`);
-  else if (s.website) parts.push("For tuition, openings or a tour, use the school's website.");
   return parts.join(" ");
 }

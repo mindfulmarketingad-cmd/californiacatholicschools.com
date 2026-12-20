@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { MapPins } from "@/components/MapPins";
 import { ListFilters } from "@/components/ListFilters";
 import { SchoolListicle } from "@/components/SchoolListicle";
-import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount, surveyHighSchoolsIn } from "@/lib/data";
+import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount } from "@/lib/data";
 import { dioceseFor } from "@/lib/dioceses";
 import { areaFacts, joinAnd, listNames, n, plural } from "@/lib/facts";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
@@ -58,10 +58,6 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const county = city.county ? getCounty(countySlug(city.county)) : undefined;
   const diocese = dioceseFor(city.county);
   const highNames = listNames(f.high);
-  const surveyHigh = surveyHighSchoolsIn(city.name);
-  const nearHighText = f.nearestHigh
-    ? `${f.nearestHigh.name} in ${f.nearestHigh.city}, about ${f.nearestHigh.miles.toFixed(0)} miles away${f.nearestHigh.slug ? "" : " (in the federal survey, not listed here yet)"}`
-    : "";
   const year = new Date().getFullYear();
   const intro = [
     `${city.name} has ${plural(schools.length, "Catholic school")} in this directory${levels.length ? `, with ${joinAnd(levels.map((l) => `${n(l.count)} teaching ${LEVEL_LABEL[l.level].toLowerCase()} grades`))}` : ""}.`,
@@ -72,11 +68,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       : "",
     f.high.length
       ? `${f.high.length === 1 ? `The city's Catholic high school is ${highNames}.` : `Catholic high schools here: ${highNames}.`}`
-      : surveyHigh.length
-        ? `This directory does not list a Catholic high school in ${city.name} yet, but the federal private school survey counts ${surveyHigh.length === 1 ? "one" : n(surveyHigh.length)}: ${surveyHigh.slice(0, 5).join(", ")}${surveyHigh.length > 5 ? " and others" : ""}.`
-        : f.nearestHigh
-          ? `${city.name} has no Catholic high school in this directory or the federal survey; the closest is ${nearHighText}.`
-          : "",
+      : "",
     f.preK.length ? `${f.preK.length === schools.length ? (schools.length === 1 ? "It offers" : "All of them offer") : `${plural(f.preK.length, "school")} ${f.preK.length === 1 ? "offers" : "offer"}`} pre-K.` : "",
     city.county ? `${city.name} is in ${city.county} County${diocese ? `, part of the ${diocese}` : ""}.` : "",
   ].filter(Boolean).join(" ");
@@ -88,16 +80,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     ...(ranked && top && top.reviews
       ? [{ q: `Which Catholic school in ${city.name} has the most Google reviews?`, a: `${top.name} has the most Google reviews of the ${city.name} Catholic schools listed here, with ${top.reviews.toLocaleString("en-US")} reviews${top.rating != null ? ` and an average rating of ${top.rating.toFixed(1)}` : ""}.` }]
       : []),
-    {
-      q: `Is there a Catholic high school in ${city.name}?`,
-      a: f.high.length
-        ? `Yes. ${f.high.length === 1 ? "One school teaches" : `${plural(f.high.length, "school")} teach`} high school grades: ${f.high.slice(0, 6).map((h) => (h.grades ? `${h.name} (grades ${gradesLabel(h.grades)})` : h.name)).join(", ")}${f.high.length > 6 ? " and others" : ""}.`
-        : surveyHigh.length
-          ? `Yes. None is listed in this directory yet, but the U.S. Department of Education's 2023–24 private school survey lists ${surveyHigh.slice(0, 6).join(", ")}${surveyHigh.length > 6 ? " and others" : ""} in ${city.name}.`
-          : f.nearestHigh
-            ? `No. The closest Catholic high school is ${nearHighText}, measured from central ${city.name}.`
-            : `None is listed in ${city.name} yet.`,
-    },
+    ...(f.high.length
+      ? [{
+          q: `Is there a Catholic high school in ${city.name}?`,
+          a: `Yes. ${f.high.length === 1 ? "One school teaches" : `${plural(f.high.length, "school")} teach`} high school grades: ${f.high.slice(0, 6).map((h) => (h.grades ? `${h.name} (grades ${gradesLabel(h.grades)})` : h.name)).join(", ")}${f.high.length > 6 ? " and others" : ""}.`,
+        }]
+      : []),
     ...(f.largest && f.reported > 1
       ? [{
           q: `Which is the largest Catholic school in ${city.name}?`,
@@ -146,10 +134,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               <b>Students</b>
               <span>{f.students ? `About ${n(f.students)}` : "Not reported"}</span>
             </div>
-            <div className="fact">
-              <b>High schools</b>
-              <span>{f.high.length ? f.high.length : surveyHigh.length ? `${surveyHigh.length} (not listed yet)` : f.nearestHigh ? `0 (nearest ${f.nearestHigh.miles.toFixed(0)} mi)` : "0"}</span>
-            </div>
+            {f.high.length ? (
+              <div className="fact">
+                <b>High schools</b>
+                <span>{f.high.length}</span>
+              </div>
+            ) : null}
             <div className="fact">
               <b>Most common grades</b>
               <span>{f.commonSpan ? f.commonSpan[0] : "Ask the schools"}</span>
@@ -194,7 +184,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </h2>
           <p className="lede">
             {ranked ? "Schools with the most Google ratings come first. " : ""}
-            {schools.length > 1 ? "Each entry lists" : "This entry lists"} the facts families usually check first. Grades and enrollment come from the federal private school survey when the school matched it. Address, phone and website come from the school's public listing.
+            {schools.length > 1 ? "Each entry lists" : "This entry lists"} the facts families usually check first. Grade spans and enrollment figures come from the U.S. Department of Education survey when we could match the campus. Address, phone and website come from the school's public listing.
           </p>
           {pins.length ? (
             <div className="pack" style={{ marginBottom: 16 }}>
