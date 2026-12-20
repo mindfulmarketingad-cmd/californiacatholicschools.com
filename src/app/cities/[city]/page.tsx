@@ -5,18 +5,15 @@ import { Comparer } from "@/components/Comparer";
 import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { MapPins } from "@/components/MapPins";
-import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { ListFilters } from "@/components/ListFilters";
-import { SchoolResult } from "@/components/SchoolResult";
-import { SchoolSearch } from "@/components/SchoolSearch";
+import { SchoolListicle } from "@/components/SchoolListicle";
 import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount, surveyHighSchoolsIn } from "@/lib/data";
 import { dioceseFor } from "@/lib/dioceses";
 import { areaFacts, joinAnd, listNames, n, plural } from "@/lib/facts";
-import { LEVEL_LABEL, LEVEL_PLURAL, gradesLabel } from "@/lib/grades";
+import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
 import { itemList, pageMetadata } from "@/lib/seo";
 import { LISTICLE_MIN } from "@/lib/site";
 import type { GradeLevel } from "@/lib/types";
-import { toCarousel } from "@/lib/view";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -57,10 +54,6 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const neighbors = nearbyCities(city);
   const top = schools[0];
   const ranked = reviewedCount(schools) >= LISTICLE_MIN;
-  const chips = [
-    { label: `Catholic schools near me`, query: "Catholic schools near me", near: true },
-    ...levels.map((l) => ({ label: `${LEVEL_PLURAL[l.level]} in ${city.name}`, query: `Catholic ${LEVEL_PLURAL[l.level].toLowerCase()} in ${city.name}` })),
-  ];
   const f = areaFacts(schools, city);
   const county = city.county ? getCounty(countySlug(city.county)) : undefined;
   const diocese = dioceseFor(city.county);
@@ -69,10 +62,13 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const nearHighText = f.nearestHigh
     ? `${f.nearestHigh.name} in ${f.nearestHigh.city}, about ${f.nearestHigh.miles.toFixed(0)} miles away${f.nearestHigh.slug ? "" : " (in the federal survey, not listed here yet)"}`
     : "";
+  const year = new Date().getFullYear();
   const intro = [
     `${city.name} has ${plural(schools.length, "Catholic school")} in this directory${levels.length ? `, with ${joinAnd(levels.map((l) => `${n(l.count)} teaching ${LEVEL_LABEL[l.level].toLowerCase()} grades`))}` : ""}.`,
     f.students && f.reported
-      ? `${f.reported === schools.length ? "Together they enroll" : `The ${plural(f.reported, "school")} that reported enrollment teach`} about ${n(f.students)} students${f.largest && f.reported > 1 ? `, and ${f.largest.name} is the largest with ${n(f.largest.students as number)}` : ""}.`
+      ? schools.length === 1
+        ? `It enrolls about ${n(f.students)} students.`
+        : `${f.reported === schools.length ? "Together they enroll" : `The ${plural(f.reported, "school")} that reported enrollment teach`} about ${n(f.students)} students${f.largest && f.reported > 1 ? `, and ${f.largest.name} is the largest with ${n(f.largest.students as number)}` : ""}.`
       : "",
     f.high.length
       ? `${f.high.length === 1 ? `The city's Catholic high school is ${highNames}.` : `Catholic high schools here: ${highNames}.`}`
@@ -115,44 +111,32 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       ? [{ q: `Which Catholic diocese is ${city.name} in?`, a: `${city.name} is in ${city.county} County, which is part of the ${diocese}. Parish schools there follow the diocese's school calendar and policies, while schools run by religious orders set some of their own.` }]
       : []),
   ];
+  const heading = schools.length > 1 ? `${schools.length} Catholic Schools in ${city.name}, California` : `The Catholic School in ${city.name}, California`;
 
   return (
     <>
       <Breadcrumbs items={[{ href: "/cities", label: "Cities" }, { href: `/cities/${city.slug}`, label: city.name }]} />
-      <section className="ghome-screen compact">
-        <div className="ghome-mid">
-          <SchoolSearch
-            mode="home"
-            heading={
-              <>
-                Find <em>Catholic Schools</em> In {city.name}, California ({new Date().getFullYear()})
-              </>
-            }
-            placeholder={`Search ${city.name} schools by name or grade`}
-            chips={chips}
-            scopeCity={city.slug}
-            scopeCityName={city.name}
-          />
-          <p className="ghome-stat">
-            {schools.length} Catholic {schools.length === 1 ? "school" : "schools"} in {city.name}
+      <article className="wrap listicle-page">
+        <header className="hero listicle-hero">
+          <p className="kicker">California Catholic schools · {year} city list</p>
+          <h1>{heading}</h1>
+          <p>{intro}</p>
+          <p>
+            {schools.length > 1
+              ? "Use this numbered list to compare grades, diocese, address, phone and website for each campus."
+              : "Use the details below for grades, diocese, address, phone and website."}{" "}
+            Open a school page for hours and nearby options, or <a href="#compare">compare up to three schools</a>.
             {county ? (
               <>
-                , <Link href={`/counties/${county.slug}`}>{county.name} County</Link>
+                {" "}
+                For more campuses nearby, see <Link href={`/counties/${county.slug}`}>{plural(county.count, "Catholic school")} in {county.name} County</Link>.
               </>
-            ) : city.county ? `, ${city.county} County` : ""}{" "}
-            · <a href="#list">See the list</a> · <a href="#compare">Compare</a>
+            ) : null}{" "}
+            New to choosing a school? Read <Link href="/guides/how-to-choose-a-catholic-school">how to choose a Catholic school</Link>.
           </p>
-        </div>
-        <SchoolCarousel
-          schools={schools.map(toCarousel)}
-          heading={`Catholic schools in ${city.name}`}
-          nearHeading={`${city.name} Catholic schools near you`}
-        />
-      </section>
-      <div className="wrap" style={{ display: "grid", gap: 8 }}>
+        </header>
         <section className="section" aria-labelledby="glance-h">
           <h2 id="glance-h">{city.name} Catholic schools at a glance</h2>
-          <p className="lede" style={{ maxWidth: 780 }}>{intro}</p>
           <div className="facts">
             <div className="fact">
               <b>Schools</b>
@@ -191,11 +175,27 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             </p>
           ) : null}
         </section>
+        {schools.length > 1 ? (
+          <nav className="listicle-toc" aria-labelledby="toc-h">
+            <h2 id="toc-h">Schools in this {city.name} list</h2>
+            <ol>
+              {schools.map((school) => (
+                <li key={school.slug}>
+                  <a href={`#school-${school.slug}`}>{school.name}</a>
+                  {school.grades ? <span>Grades {gradesLabel(school.grades)}</span> : null}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
         <section className="section" id="list" aria-labelledby="list-h">
           <h2 id="list-h">
             {ranked ? `The ${schools.length} Catholic schools in ${city.name}, ranked by Google reviews` : `Catholic schools in ${city.name}`}
           </h2>
-          <p className="lede">{ranked ? "Schools with the most Google ratings come first. " : ""}Grades and enrollment are from the federal private school survey when the school matched it.</p>
+          <p className="lede">
+            {ranked ? "Schools with the most Google ratings come first. " : ""}
+            {schools.length > 1 ? "Each entry lists" : "This entry lists"} the facts families usually check first. Grades and enrollment come from the federal private school survey when the school matched it. Address, phone and website come from the school's public listing.
+          </p>
           {pins.length ? (
             <div className="pack" style={{ marginBottom: 16 }}>
               <MapPins pins={pins} />
@@ -211,11 +211,15 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               defaultLabel={ranked ? "Most reviewed" : "Recommended"}
             />
           ) : null}
-          <ol className="results" id="city-results">
+          <ol className="listicle results" id="city-results">
             {schools.map((school, i) => (
-              <SchoolResult key={school.slug} school={school} rank={i + 1} showRank={ranked} />
+              <SchoolListicle key={school.slug} school={school} rank={i + 1} showRankNote={ranked} />
             ))}
           </ol>
+          <p className="source-note" style={{ marginTop: 16 }}>
+            This directory is independent and is not affiliated with any diocese or school. Confirm tuition, openings and admissions dates with each campus.{" "}
+            <Link href="/partnerships#claim">Schools can claim a listing</Link> to update details.
+          </p>
         </section>
         <Comparer title={`Compare ${city.name} Catholic schools`} />
         <Faq items={faq} heading={`${city.name} Catholic school FAQ`} />
@@ -240,8 +244,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               <Link href="/cities">All California cities</Link> · <Link href="/guides/how-to-choose-a-catholic-school">How to choose a Catholic school</Link>
             </p>
           </section>
-        ) : null}
-      </div>
+        ) : (
+          <p style={{ margin: "8px 0 24px" }}>
+            <Link href="/cities">All California cities</Link> · <Link href="/guides/how-to-choose-a-catholic-school">How to choose a Catholic school</Link>
+          </p>
+        )}
+      </article>
       <JsonLd data={itemList(`Catholic schools in ${city.name}, CA`, schools)} />
     </>
   );
