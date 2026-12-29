@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CompareToggle } from "@/components/CompareToggle";
 import { JsonLd } from "@/components/JsonLd";
-import { MapPins } from "@/components/MapPins";
+import { ListingMinimap } from "@/components/ListingMinimap";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { directionsUrl } from "@/components/SchoolResult";
 import { NearbyGrid } from "@/components/NearbyGrid";
 import { Tile } from "@/components/Tile";
 import { countySlug, getSchool, getSchools, isListingIndexable, nearestHighSchool, nearestSchools, schoolsInCity } from "@/lib/data";
+import { listingMapTarget } from "@/lib/listing-map";
 import { dioceseFor } from "@/lib/dioceses";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
 import { WEEK } from "@/lib/hours";
@@ -169,10 +170,9 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
           </p>
         </div>
         <aside className="side">
-          {s.latitude != null && s.longitude != null ? (
-            <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-              <MapPins pins={[{ slug: s.slug, name: s.name, lat: s.latitude, lng: s.longitude, line: s.street, n: 1 }]} className="venue-map" zoom={14} />
-              <p style={{ padding: "10px 14px", margin: 0 }}>{s.address}</p>
+          {listingMapTarget(s) ? (
+            <div className="card listing-map-card">
+              <ListingMinimap school={s} />
             </div>
           ) : (
             <div className="card">
