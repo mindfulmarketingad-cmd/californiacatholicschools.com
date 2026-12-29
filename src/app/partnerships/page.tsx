@@ -11,12 +11,11 @@ export const revalidate = 86400;
 
 export const metadata = pageMetadata({
   title: "Verify Your Catholic School Listing | CaliforniaCatholicSchools.org",
-  description: "Verified School Listing for $59/year: Google indexing, a verified badge, tuition and admissions details, campus photos, and parent inquiries. Optional website and Google Business Profile care.",
+  description: "Verified School Listing for $59/year: a verified badge, tuition and admissions details, campus photos, and parent inquiries. Optional website and Google Business Profile care.",
   path: "/partnerships",
 });
 
 const VERIFIED_POINTS = [
-  "Google indexing of the school's dedicated listing page",
   "Verified School badge on city, county, diocese, and listing pages",
   "Custom school description, mission, and programs checklist",
   "Tuition and financial aid details",

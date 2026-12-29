@@ -170,20 +170,42 @@ export function schoolsInCounty(name: string): School[] {
   return rankSchools(getSchools().filter((s) => s.county === name));
 }
 
-let claimedCache: Set<string> | null = null;
+/** True when the street field is a campus street, not just "City, CA ZIP". */
+export function hasStreetAddress(school: School): boolean {
+  const street = (school.street || "").trim();
+  if (!street) return false;
+  if (/^\d/.test(street)) return true;
+  const cityZip = `${school.city}, CA ${school.zip}`.trim().toLowerCase();
+  if (street.toLowerCase() === cityZip) return false;
+  if (/,\s*CA\s*\d{5}$/i.test(street) && !/\d/.test(street.split(",")[0] || "")) return false;
+  return true;
+}
+
 /**
- * Listing pages are hidden from search engines (noindex, follow) until the school claims its page
- * and it has been built out. To make a listing indexable, add its slug to data/claimed.json.
+ * Count of sourced facts that make a listing page more than a name and a city.
+ * A page with fewer than two of these is treated as thin and stays noindex.
+ */
+export function listingContentFacts(school: School): number {
+  return [
+    hasStreetAddress(school),
+    Boolean(school.phone),
+    Boolean(school.website),
+    Boolean(school.hours && Object.keys(school.hours).length),
+    Boolean(school.grades),
+    school.students != null,
+    Boolean(school.photo),
+    Boolean(school.reviews),
+    Boolean(school.about),
+  ].filter(Boolean).length;
+}
+
+/**
+ * Listing pages with substantial sourced content are indexable.
+ * Thin pages (almost no street, contact, grades, hours, photo or reviews) stay noindex, follow.
  */
 export function isListingIndexable(slug: string): boolean {
-  if (!claimedCache) {
-    try {
-      claimedCache = new Set(readJson<{ indexable: string[] }>("claimed.json").indexable || []);
-    } catch {
-      claimedCache = new Set();
-    }
-  }
-  return claimedCache.has(slug);
+  const school = getSchool(slug);
+  return Boolean(school && listingContentFacts(school) >= 2);
 }
 
 type NcesRow = { id: string; name: string; street: string; city: string; zip: string; county: string; students: number | null; grades: string };
