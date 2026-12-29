@@ -36,7 +36,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: `${s.name} is a Catholic school in ${s.city}, California.${bits ? ` ${bits}.` : ""} Address, phone, hours, map and nearby Catholic schools.`,
     path: `/listings/${s.slug}`,
     image: s.photo || undefined,
-    // Hidden from search until the school claims and builds out its page (data/claimed.json).
     noindex: !isListingIndexable(s.slug),
   });
 }

@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     
     .filter((c) => isCountyIndexable(c, LISTICLE_MIN))
     .map((c) => ({ url: absoluteUrl(`/counties/${c.slug}`), lastModified: updated }));
-  // Listing pages stay out until a school claims its page (data/claimed.json).
   const schools = getSchools().filter((s) => isListingIndexable(s.slug)).map((s) => ({ url: absoluteUrl(`/listings/${s.slug}`), lastModified: updated }));
   return [...fixed, ...counties, ...cities, ...schools];
 }

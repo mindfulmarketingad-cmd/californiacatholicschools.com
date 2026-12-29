@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} | Find a Catholic School Near You`, template: "%s" },
   description: "Search Catholic schools across California by city, ZIP, grade level or school name. Compare schools side by side.",
   applicationName: SITE_NAME,
+  other: { "google-adsense-account": "ca-pub-9332749804326149" },
 };
 
 export const viewport: Viewport = { themeColor: "#2b90ff", width: "device-width", initialScale: 1 };
@@ -25,6 +26,9 @@ export const viewport: Viewport = { themeColor: "#2b90ff", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
+      <head>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9332749804326149" crossOrigin="anonymous"></script>
+      </head>
       <body>
         <Header />
         <main id="main">{children}</main>
