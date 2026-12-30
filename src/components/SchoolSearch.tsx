@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { thumbPhoto } from "@/lib/photo";
 import { prepareIndex, suggest, type SearchIndex, type SearchIndexFile, type Suggestion } from "@/lib/search";
 
 let indexPromise: Promise<SearchIndex> | null = null;
@@ -253,7 +254,7 @@ export function SchoolSearch({
               >
                 {s.kind === "school" && s.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="g-thumb" src={s.photo} alt="" width={36} height={36} referrerPolicy="no-referrer" />
+                  <img className="g-thumb" src={thumbPhoto(s.photo, 36).src} alt="" width={36} height={36} referrerPolicy="no-referrer" />
                 ) : (
                   <span className="g-row-icon" aria-hidden="true">
                     {s.kind === "school" ? <SchoolIcon /> : s.kind === "query" ? <SearchIcon /> : <PinIcon />}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Tile } from "./Tile";
 import { LOCATION_EVENT, LOCATION_KEY } from "./SchoolSearch";
 import { openNow } from "@/lib/hours";
+import { carouselPhoto } from "@/lib/photo";
 import { haversineMiles } from "@/lib/text";
 
 export type CarouselSchool = {
@@ -36,12 +37,14 @@ export function SchoolCarousel({
   nearHeading = "Catholic schools near you",
   allHref,
   useLocation = true,
+  priorityFirst = false,
 }: {
   schools: CarouselSchool[];
   heading: string;
   nearHeading?: string;
   allHref?: string;
   useLocation?: boolean;
+  priorityFirst?: boolean;
 }) {
   const [list, setList] = useState<(CarouselSchool & { miles: number | null })[]>(schools.slice(0, 16).map((s) => ({ ...s, miles: null })));
   const [title, setTitle] = useState(heading);
@@ -94,16 +97,30 @@ export function SchoolCarousel({
         </div>
       </div>
       <ul className="nc-track" ref={track} onScroll={updateEdges}>
-        {list.map((s) => {
+        {list.map((s, i) => {
           const open = now ? openNow(s.hours, now) : null;
+          const photo = s.photo ? carouselPhoto(s.photo) : null;
+          const priority = priorityFirst && i === 0;
           return (
             <li key={s.slug} className="nc-card">
               <Link href={`/listings/${s.slug}`} className="nc-link">
                 <span className="nc-thumb">
                   <Tile />
-                  {s.photo ? (
+                  {photo ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={s.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = "none")} />
+                    <img
+                      src={photo.src}
+                      srcSet={photo.srcSet || undefined}
+                      sizes={photo.sizes}
+                      width={photo.width}
+                      height={photo.height}
+                      alt=""
+                      loading={priority ? "eager" : "lazy"}
+                      fetchPriority={priority ? "high" : "auto"}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => (e.currentTarget.style.display = "none")}
+                    />
                   ) : null}
                 </span>
                 <span className="nc-body">
