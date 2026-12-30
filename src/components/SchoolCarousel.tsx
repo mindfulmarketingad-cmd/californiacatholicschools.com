@@ -116,7 +116,7 @@ export function SchoolCarousel({
                       height={photo.height}
                       alt=""
                       loading={priority ? "eager" : "lazy"}
-                      fetchPriority={priority ? "high" : "auto"}
+                      fetchPriority={priority ? "high" : "low"}
                       decoding="async"
                       referrerPolicy="no-referrer"
                       onError={(e) => (e.currentTarget.style.display = "none")}

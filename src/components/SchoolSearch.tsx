@@ -65,9 +65,21 @@ export function SchoolSearch({
   }
 
   useEffect(() => {
-    if (mode === "home") ensureIndex();
+    if (mode !== "home") return;
+    let idleId = 0;
+    let timeoutId = 0;
+    const start = () => ensureIndex();
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(start, { timeout: 2500 });
+    } else {
+      timeoutId = window.setTimeout(start, 1);
+    }
+    return () => {
+      if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mode]);
 
   const suggestions = useMemo(() => (index ? suggest(index, query, 8, scopeCity) : []), [index, query, scopeCity]);
 
