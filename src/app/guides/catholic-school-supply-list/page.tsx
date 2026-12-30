@@ -44,12 +44,11 @@ export default function SupplyListGuidePage() {
       faqHeading="Catholic school supply list FAQ"
     >
       <p>
-        Families usually receive a supply list after enrollment, sometimes weeks after they have already toured campuses on this directory. The list
-        is short on purpose. Teachers name what the classroom will use. This guide explains how to read that list, what to look for in each category,
-        and which extras are worth packing for a California school day. If you are still choosing a campus, start with{" "}
-        <Link href="/guides/how-to-choose-a-catholic-school">how to choose a Catholic school</Link> and the uniform rules in{" "}
-        <Link href="/guides/catholic-school-uniforms">Catholic school uniforms</Link>. Then shop supplies once the school, such as{" "}
-        <Link href="/listings/st-cecilia-catholic-elementary-school-los-angeles">St Cecilia Catholic Elementary School</Link> or another campus in{" "}
+        Families usually receive a supply list after enrollment, sometimes weeks after they have already toured campuses. Teachers name what the
+        classroom will use. This guide explains how to read that list, what to look for in each category, and which extras are worth packing. If you
+        are still choosing a campus, start with <Link href="/guides/how-to-choose-a-catholic-school">how to choose a Catholic school</Link> and the
+        uniform rules in <Link href="/guides/catholic-school-uniforms">Catholic school uniforms</Link>. Then shop supplies once the school, such as{" "}
+        <Link href="/listings/st-cecilia-catholic-elementary-school-los-angeles">St Cecilia Catholic Elementary School</Link> in{" "}
         <Link href="/cities/los-angeles">Los Angeles</Link>, posts the class list.
       </p>
 
@@ -61,9 +60,9 @@ export default function SupplyListGuidePage() {
       </p>
       <p>
         Wait for the list before you buy consumables in bulk. Backpacks, lunch boxes and water bottles can be chosen earlier if you already know the
-        school rules. Some campuses ban rolling backpacks, wheeled shoes or glass bottles. Ask at the tour, or check the parent handbook if the school
-        posts one. City pages for <Link href="/cities/san-diego">San Diego</Link>, <Link href="/cities/san-jose">San Jose</Link> and{" "}
-        <Link href="/cities/sacramento">Sacramento</Link> are a practical place to reopen a listing when you need the office phone number again.
+        school rules. Some campuses ban rolling backpacks or glass bottles. Ask at the tour, or check the parent handbook if the school posts one.
+        City pages for <Link href="/cities/san-diego">San Diego</Link>, <Link href="/cities/san-jose">San Jose</Link> and{" "}
+        <Link href="/cities/sacramento">Sacramento</Link> help you reopen a listing when you need the office phone number again.
       </p>
       <h3>A core list most grades share</h3>
       <ul>
@@ -198,12 +197,8 @@ export default function SupplyListGuidePage() {
       <h2>Labeling, backups and after-school care</h2>
       <p>
         Label the backpack, lunch box, bottle, sweater and supply pouches. After-school programs mix belongings from several grades. Keep a small
-        backup kit at home: extra pencils, a glue stick, and a spare folder. If your child attends extended care, pack a snack that meets the program
-        rules and a book or quiet activity if the program allows it.
-      </p>
-      <p>
-        Headphones, chargers and devices need the same care as paper supplies. If the school issues a tablet, ask whether a case is required and
-        whether the charger stays at school. A lost charger is a common first-month problem.
+        backup kit at home: extra pencils, a glue stick, and a spare folder. If the school issues a tablet, ask whether a case is required and
+        whether the charger stays at school.
       </p>
       <ProductCard
         title="Kids headphones for school devices"
