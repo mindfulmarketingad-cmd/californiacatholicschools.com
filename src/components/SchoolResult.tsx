@@ -1,17 +1,10 @@
 import Link from "next/link";
 import { CompareToggle } from "./CompareToggle";
+import { DirectionsLink } from "./DirectionsLink";
 import { Tile } from "./Tile";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
 import { formatPhone } from "@/lib/text";
 import type { School } from "@/lib/types";
-
-export function directionsUrl(s: School): string {
-  const params = new URLSearchParams({ api: "1" });
-  if (s.latitude != null && s.longitude != null) params.set("destination", `${s.latitude},${s.longitude}`);
-  else params.set("destination", s.address || `${s.name} ${s.city} CA`);
-  if (s.id && !s.id.includes(" ") && s.id.startsWith("ChI")) params.set("destination_place_id", s.id);
-  return `https://www.google.com/maps/dir/?${params.toString()}`;
-}
 
 export function SchoolResult({ school, rank, miles, showRank = false }: { school: School; rank?: number; miles?: number | null; showRank?: boolean }) {
   const cls = showRank && rank === 1 ? "result rank-1" : showRank && rank === 2 ? "result rank-2" : "result";
@@ -72,9 +65,7 @@ export function SchoolResult({ school, rank, miles, showRank = false }: { school
               Call {formatPhone(school.phone)}
             </a>
           ) : null}
-          <a className="btn" href={directionsUrl(school)} target="_blank" rel="noopener">
-            Directions
-          </a>
+          <DirectionsLink school={school} />
           <CompareToggle slug={school.slug} name={school.name} />
         </div>
       </div>

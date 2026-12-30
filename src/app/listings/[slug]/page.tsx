@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CompareToggle } from "@/components/CompareToggle";
 import { JsonLd } from "@/components/JsonLd";
+import { DirectionsLink } from "@/components/DirectionsLink";
 import { ListingMinimap } from "@/components/ListingMinimap";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
-import { directionsUrl } from "@/components/SchoolResult";
 import { NearbyGrid } from "@/components/NearbyGrid";
 import { Tile } from "@/components/Tile";
 import { countySlug, getSchool, getSchools, isListingIndexable, nearestHighSchool, nearestSchools, schoolsInCity } from "@/lib/data";
@@ -149,9 +149,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
                 Call {formatPhone(s.phone)}
               </a>
             ) : null}
-            <a className="btn" href={directionsUrl(s)} target="_blank" rel="noopener">
-              Directions
-            </a>
+            <DirectionsLink school={s} />
             <CompareToggle slug={s.slug} name={s.name} />
           </div>
           {s.about ? (

@@ -1,4 +1,4 @@
-import { directionsUrl } from "@/components/SchoolResult";
+import { DirectionsLink } from "@/components/DirectionsLink";
 import { listingMapEmbedSrc, listingMapLabel, listingMapTarget } from "@/lib/listing-map";
 import type { School } from "@/lib/types";
 
@@ -21,9 +21,7 @@ export function ListingMinimap({ school }: { school: School }) {
       />
       <div className="listing-map-meta">
         {school.address ? <p>{school.address}</p> : null}
-        <a className="btn" href={directionsUrl(school)} target="_blank" rel="noopener">
-          Get directions
-        </a>
+        <DirectionsLink school={school}>Get directions</DirectionsLink>
       </div>
     </div>
   );
