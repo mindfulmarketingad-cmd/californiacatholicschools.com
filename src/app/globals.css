@@ -309,6 +309,21 @@ img { max-width: 100%; height: auto; }
 .prose h3 { font-size: 19px; margin: 22px 0 8px; }
 .prose p, .prose li { color: #2b384d; }
 .prose ul, .prose ol { padding-left: 22px; }
+.affiliate-note { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; color: var(--slate); margin: 18px 0 8px; }
+.affiliate-note a { color: var(--blue-dark); }
+.product-card { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--blue); border-radius: 14px; padding: 16px 16px 14px; margin: 16px 0 22px; }
+.product-card h3 { font-family: var(--font-sans); font-size: 17px; font-weight: 800; margin: 0 0 6px; color: var(--blue-ink); }
+.product-card p { margin: 0 0 12px; color: var(--slate); font-size: 14.5px; }
+.product-card .btn { text-decoration: none; }
+.guide-article .hero h1 { font-size: 34px; }
+.related-guides .card h2, .related-guides .card h3 { font-size: 18px; }
+.related-guides .kicker { margin-bottom: 6px; }
+.grid-cards > li { list-style: none; }
+.grid-cards { list-style: none; padding: 0; }
+@media (max-width: 640px) {
+  .guide-article .hero h1 { font-size: 28px; }
+  .product-card { padding: 14px; }
+}
 .checklist { list-style: none; padding: 0 !important; }
 .checklist li { padding-left: 28px; position: relative; margin: 8px 0; }
 .checklist li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; font-size: 12px; font-weight: 800; }

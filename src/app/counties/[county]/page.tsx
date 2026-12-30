@@ -5,6 +5,7 @@ import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { ListFilters } from "@/components/ListFilters";
 import { MapPins } from "@/components/MapPins";
+import { RelatedGuides } from "@/components/RelatedGuides";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { SchoolResult } from "@/components/SchoolResult";
 import { getCounties, getCounty, isCountyIndexable, schoolsInCounty, surveyHighSchoolsInCounty } from "@/lib/data";
@@ -206,6 +207,7 @@ export default async function CountyPage({ params }: { params: Promise<{ county:
           <Link href="/counties">All California counties</Link> · <Link href="/guides/how-to-choose-a-catholic-school">How to choose a Catholic school</Link>
         </p>
         <Faq items={faq} heading={`${county.name} County Catholic school FAQ`} />
+        <RelatedGuides heading={`Guides for ${county.name} County Catholic school families`} />
       </div>
       <JsonLd data={itemList(`Catholic schools in ${county.name} County, CA`, schools)} />
     </>

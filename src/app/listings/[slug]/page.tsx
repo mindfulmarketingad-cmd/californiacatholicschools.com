@@ -201,6 +201,10 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
             </ul>
             <p style={{ marginTop: 8 }}>
               <Link href="/guides/how-to-choose-a-catholic-school">More questions to ask</Link>
+              {" · "}
+              <Link href="/guides/catholic-school-uniforms">Uniform guide</Link>
+              {" · "}
+              <Link href="/guides/catholic-school-admissions-prep">Admissions prep</Link>
             </p>
           </div>
         </aside>

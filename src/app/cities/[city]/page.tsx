@@ -6,6 +6,7 @@ import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { MapPins } from "@/components/MapPins";
 import { ListFilters } from "@/components/ListFilters";
+import { RelatedGuides } from "@/components/RelatedGuides";
 import { SchoolListicle } from "@/components/SchoolListicle";
 import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount } from "@/lib/data";
 import { dioceseFor } from "@/lib/dioceses";
@@ -213,6 +214,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         </section>
         <Comparer title={`Compare ${city.name} Catholic schools`} />
         <Faq items={faq} heading={`${city.name} Catholic school FAQ`} />
+        <RelatedGuides heading={`Guides for ${city.name} Catholic school families`} />
         {neighbors.length ? (
           <section className="section" aria-labelledby="near-h">
             <h2 id="near-h">Catholic schools in nearby cities</h2>

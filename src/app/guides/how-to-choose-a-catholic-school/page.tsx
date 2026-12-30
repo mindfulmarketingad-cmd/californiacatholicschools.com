@@ -21,7 +21,7 @@ export const metadata = pageMetadata({
 export default function GuidePage() {
   return (
     <>
-      <Breadcrumbs items={[{ href: "/guides/how-to-choose-a-catholic-school", label: "How to choose a Catholic school" }]} />
+      <Breadcrumbs items={[{ href: "/guides", label: "Guides" }, { href: "/guides/how-to-choose-a-catholic-school", label: "How to choose a Catholic school" }]} />
       <div className="wrap">
         <article className="prose" style={{ paddingBottom: 30 }}>
           <div className="hero" style={{ paddingBottom: 0 }}>
@@ -59,6 +59,11 @@ export default function GuidePage() {
           <h2>Start your search</h2>
           <p>
             <Link href="/search">Search Catholic schools</Link> by city, ZIP or grade level, or <Link href="/cities">browse schools by city</Link>.
+          </p>
+          <p>
+            After you have a short list, read <Link href="/guides/catholic-school-admissions-prep">Catholic school admissions prep</Link>, then use the{" "}
+            <Link href="/guides/catholic-school-uniforms">uniform guide</Link> and <Link href="/guides/catholic-school-supply-list">supply list</Link> when
+            the school sends its packets. More pages are on the <Link href="/guides">guides index</Link>.
           </p>
           <p className="source-note">
             Sources: U.S. Department of Education, National Center for Education Statistics, Private School Universe Survey 2023–24 (school counts and grade spans). Tuition, aid and admission rules differ by school, so confirm them with each school.
