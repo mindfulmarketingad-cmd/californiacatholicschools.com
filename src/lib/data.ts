@@ -226,7 +226,7 @@ function ncesHighSchools() {
   return ncesHighCache;
 }
 
-function surveyName(raw: string): string {
+export function surveyName(raw: string): string {
   return titleCase(raw)
     .replace(/\bSt\b(?!\.)/g, "St.")
     .replace(/\b(Of|The|And)\b/g, (w) => w.toLowerCase())

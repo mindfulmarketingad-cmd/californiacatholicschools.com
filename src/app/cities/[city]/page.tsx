@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AnchorDetails } from "@/components/AnchorDetails";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Comparer } from "@/components/Comparer";
 import { Faq } from "@/components/Faq";
@@ -9,6 +10,7 @@ import { ListFilters } from "@/components/ListFilters";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { SchoolListicle } from "@/components/SchoolListicle";
 import { countySlug, getCities, getCity, getCounty, nearbyCities, schoolsInCity, reviewedCount } from "@/lib/data";
+import { citySurveyHighSchools } from "@/lib/city-survey";
 import { dioceseFor } from "@/lib/dioceses";
 import { areaFacts, joinAnd, listNames, n, plural } from "@/lib/facts";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
@@ -27,15 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const { city: slug } = await params;
   const city = getCity(slug);
   if (!city) return {};
-  const f = areaFacts(schoolsInCity(city.slug), city);
-  const parts = [
-    f.high.length ? plural(f.high.length, "high school") : "",
-    f.elementary.length ? `${n(f.elementary.length)} elementary or middle` : "",
-    f.students ? `about ${n(f.students)} students` : "",
-  ].filter(Boolean);
   return pageMetadata({
-    title: `${city.count > 1 ? `${city.count} ` : ""}Catholic Schools in ${city.name}, CA (${new Date().getFullYear()})`,
-    description: `${city.count > 1 ? `Compare the ${city.count} Catholic schools in ${city.name}, California` : `The Catholic school in ${city.name}, California`}${parts.length ? `: ${parts.join(", ")}` : ""}. Grades, enrollment, map and how they compare.`,
+    title: (() => { const lead = `Catholic Schools in ${city.name}, CA`; const full = lead + " | " + n(city.count) + " " + (city.count === 1 ? "School" : "Schools") + " and Grades"; return full.length <= 65 ? full : lead + " | " + n(city.count) + " " + (city.count === 1 ? "School" : "Schools"); })(),
+    description: `Catholic schools in ${city.name}, California: browse ${plural(city.count, "private Catholic school")}. Compare grades, enrollment, ZIP codes and school addresses.`,
     path: `/cities/${city.slug}`,
     noindex: city.count < LISTICLE_MIN,
   });
@@ -73,6 +69,59 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     f.preK.length ? `${f.preK.length === schools.length ? (schools.length === 1 ? "It offers" : "All of them offer") : `${plural(f.preK.length, "school")} ${f.preK.length === 1 ? "offers" : "offer"}`} pre-K.` : "",
     city.county ? `${city.name} is in ${city.county} County${diocese ? `, part of the ${diocese}` : ""}.` : "",
   ].filter(Boolean).join(" ");
+  const surveyHigh = citySurveyHighSchools(city.slug);
+  const surveyNames = surveyHigh.map((school) => school.names.join(" / "));
+  const combined = schools.filter((school) => school.levels.includes("elementary") && school.levels.includes("middle"));
+  const unknownGrades = schools.filter((school) => school.levels.length === 0);
+  const zipOf = (school: (typeof schools)[number]) => (/^\d{5}(?:-\d{4})?$/.test(school.zip || "") ? school.zip.slice(0, 5) : "");
+  const zipMap = new Map<string, typeof schools>();
+  for (const school of schools) {
+    const zip = zipOf(school);
+    if (zip) zipMap.set(zip, [...(zipMap.get(zip) || []), school]);
+  }
+  const zipGroups = [...zipMap.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const unknownZip = schools.filter((school) => !zipOf(school));
+  const gradeLabels: Record<GradeLevel, string> = {
+    preschool: "Catholic preschools",
+    elementary: "Catholic elementary schools",
+    middle: "Catholic middle schools",
+    high: "Catholic high schools",
+  };
+
+  const extraFaqs: { q: string; a: string }[] = [];
+  if (!f.high.length && (surveyHigh.length || f.nearestHigh)) {
+    extraFaqs.push({
+      q: "Is there a Catholic high school in " + city.name + "?",
+      a: [
+        "No high school in " + city.name + " has a listing in this directory yet.",
+        surveyHigh.length
+          ? "The U.S. Department of Education's 2023–24 private school survey recorded these Catholic high school campuses in " + city.name + ": " + joinAnd(surveyNames) + ". Confirm current operation and grades with each school."
+          : f.nearestHigh
+            ? "The closest Catholic high school in our records is " + f.nearestHigh.name + " in " + f.nearestHigh.city + (f.nearestHigh.slug ? "." : ", from the 2023–24 federal private school survey.")
+            : "",
+      ].filter(Boolean).join(" "),
+    });
+  } else if (surveyHigh.length) {
+    extraFaqs.push({
+      q: "What other Catholic high schools are in " + city.name + "?",
+      a: "The U.S. Department of Education's 2023–24 private school survey also recorded " + joinAnd(surveyNames) + " in " + city.name + ". These campuses do not have listings in this directory. Confirm current operation and grades with each school.",
+    });
+  }
+  for (const level of ["elementary", "middle"] as const) {
+    const matches = schools.filter((school) => school.levels.includes(level));
+    if (!matches.length) continue;
+    const named = matches.slice(0, 5).map((school) => school.name + (school.grades ? " (grades " + gradesLabel(school.grades) + ")" : ""));
+    const rest = matches.length - named.length;
+    extraFaqs.push({
+      q: "Which Catholic " + level + " schools are in " + city.name + "?",
+      a: "This directory lists " + plural(matches.length, "Catholic school") + " in " + city.name + " with " + level + " grades: " + joinAnd(named) + (rest > 0 ? ", plus " + plural(rest, "other") : "") + ". Confirm current grades with the school.",
+    });
+  }
+  extraFaqs.push({
+    q: "Are the Catholic schools in " + city.name + " private schools?",
+    a: "Catholic schools are one part of the private school options for families in " + city.name + ". This page covers the Catholic schools in our directory, not every private school. Contact each campus for current tuition, financial aid, admissions dates and openings.",
+  });
+
   const faq = [
     {
       q: `How many Catholic schools are in ${city.name}?`,
@@ -100,7 +149,8 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       ? [{ q: `Which Catholic diocese is ${city.name} in?`, a: `${city.name} is in ${city.county} County, which is part of the ${diocese}. Parish schools there follow the diocese's school calendar and policies, while schools run by religious orders set some of their own.` }]
       : []),
   ];
-  const heading = schools.length > 1 ? `${schools.length} Catholic Schools in ${city.name}, California` : `The Catholic School in ${city.name}, California`;
+  faq.push(...extraFaqs);
+  const heading = "Catholic Schools in " + city.name + ", California";
 
   return (
     <>
@@ -124,6 +174,148 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             New to choosing a school? Read <Link href="/guides/how-to-choose-a-catholic-school">how to choose a Catholic school</Link>.
           </p>
         </header>
+        {schools.length > 1 ? (
+          <section id="filter" aria-label={"Filter Catholic schools in " + city.name} style={{ margin: "20px 0" }}>
+            <ListFilters
+              listId="city-results"
+              levels={[...new Set(schools.flatMap((x) => x.levels))]}
+              total={schools.length}
+              hasSizes={schools.filter((x) => x.students != null).length >= 3}
+              hasHours={schools.some((x) => Object.keys(x.hours || {}).length > 0)}
+              defaultLabel={ranked ? "Most reviewed" : "Recommended"}
+            />
+            {levels.length || zipGroups.length > 1 ? (
+              <nav aria-label="Browse school groups" style={{ marginTop: 12, lineHeight: 1.8 }}>
+                {levels.length ? (
+                  <>
+                    Browse by grade:{" "}
+                    {levels.map(({ level }, i) => (
+                      <span key={level}>
+                        {i > 0 ? " · " : ""}
+                        <a style={{ color: "var(--blue-dark)", textDecoration: "underline" }} href={"#city-grade-" + level}>{LEVEL_LABEL[level]}</a>
+                      </span>
+                    ))}
+                    {zipGroups.length > 1 ? " · " : ""}
+                  </>
+                ) : null}
+                {zipGroups.length > 1 ? <a style={{ color: "var(--blue-dark)", textDecoration: "underline" }} href="#city-zips">Schools by ZIP code</a> : null}
+              </nav>
+            ) : null}
+          </section>
+        ) : null}
+        <section className="section" id="list" aria-labelledby="list-h">
+          <h2 id="list-h">
+            {ranked ? `The ${schools.length} Catholic schools in ${city.name}, ranked by Google reviews` : `Catholic schools in ${city.name}`}
+          </h2>
+          <p className="lede">
+            {ranked ? "Schools with the most Google ratings come first. " : ""}
+            {schools.length > 1 ? "Each entry lists" : "This entry lists"} the facts families usually check first. Grade spans and enrollment figures come from the U.S. Department of Education survey when we could match the campus. Address, phone and website come from the school's public listing.
+          </p>
+          {pins.length ? (
+            <div className="pack" style={{ marginBottom: 16 }}>
+              <MapPins pins={pins} />
+            </div>
+          ) : null}
+          <ol className="listicle results" id="city-results">
+            {schools.map((school, i) => (
+              <SchoolListicle key={school.slug} school={school} rank={i + 1} showRankNote={ranked} />
+            ))}
+          </ol>
+          <p className="source-note" style={{ marginTop: 16 }}>
+            This directory is independent and is not affiliated with any diocese or school. Confirm tuition, openings and admissions dates with each campus.{" "}
+            <Link href="/partnerships#claim">Schools can claim a listing</Link> to update details.
+          </p>
+        </section>
+        <section className="section" id="city-grades" aria-labelledby="city-grades-h">
+          <AnchorDetails />
+          <h2 id="city-grades-h">Catholic schools in {city.name} by grade level</h2>
+          <p>
+            {combined.length
+              ? plural(combined.length, "listed school") + " in " + city.name + (combined.length === 1 ? " serves" : " serve") + " both elementary and middle school grades. "
+              : ""}
+            {f.k12.length
+              ? joinAnd(f.k12.map((school) => school.name + (school.grades ? " (grades " + gradesLabel(school.grades) + ")" : ""))) + (f.k12.length === 1 ? " teaches" : " teach") + " both elementary and high school grades. "
+              : ""}
+            A school that serves more than one grade level appears in each matching group. Enrollment figures are from the 2023–24 federal private school survey where available.
+          </p>
+          <div style={{ display: "grid", gap: 10 }}>
+            {levels.map(({ level, count }, i) => (
+              <details key={level} id={"city-grade-" + level} open={i === 0} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", scrollMarginTop: 88 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 700 }}>
+                  {gradeLabels[level]} in {city.name} ({count})
+                </summary>
+                <ul style={{ margin: "12px 0 0", paddingLeft: 20, display: "grid", gap: 8 }}>
+                  {schools.filter((school) => school.levels.includes(level)).map((school) => (
+                    <li key={school.slug}>
+                      <Link href={"/listings/" + school.slug}>{school.name}</Link>
+                      {": "}
+                      {[
+                        school.grades ? "Grades " + gradesLabel(school.grades) : "",
+                        school.students != null && school.students > 0 ? n(school.students) + " students" : "",
+                        zipOf(school) ? "ZIP " + zipOf(school) : "",
+                      ].filter(Boolean).join(" · ") || "See school page for available details"}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+          {unknownGrades.length ? (
+            <p className="source-note" style={{ marginTop: 12 }}>
+              {plural(unknownGrades.length, "listed school")} {unknownGrades.length === 1 ? "does" : "do"} not have grade levels recorded here: {listNames(unknownGrades, 6)}. {unknownGrades.length === 1 ? "It remains" : "They remain"} in the full list; ask the school which grades it offers.
+            </p>
+          ) : null}
+          {surveyHigh.length ? (
+            <div style={{ marginTop: 20 }}>
+              <h3>{f.high.length ? "Other Catholic high schools" : "Catholic high schools"} in {city.name} from the federal survey</h3>
+              <p>
+                The U.S. Department of Education&apos;s 2023–24 Private School Universe Survey recorded {plural(surveyHigh.length, "additional Catholic high school campus", "additional Catholic high school campuses")} in {city.name}. {surveyHigh.length === 1 ? "This campus does" : "These campuses do"} not have a listing in this directory. Confirm with each school that it is open and which grades it currently offers.
+              </p>
+              <ul style={{ paddingLeft: 20, display: "grid", gap: 8 }}>
+                {surveyHigh.map((school) => (
+                  <li key={school.id}>
+                    <strong>{school.names.join(" / ")}</strong>
+                    {": "}
+                    {[
+                      [school.street, city.name, "CA " + school.zip].filter(Boolean).join(", "),
+                      school.grades ? "Grades " + gradesLabel(school.grades) : "",
+                      school.students != null && school.students > 0 ? n(school.students) + " students in 2023–24" : "",
+                    ].filter(Boolean).join(" · ")}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : !f.high.length && f.nearestHigh ? (
+            <p style={{ marginTop: 16 }}>
+              The closest Catholic high school in our records is{" "}
+              {f.nearestHigh.slug ? <Link href={"/listings/" + f.nearestHigh.slug}>{f.nearestHigh.name}</Link> : f.nearestHigh.name}
+              {" "}in {f.nearestHigh.city}{f.nearestHigh.slug ? "" : " (2023–24 federal private school survey)"}.
+            </p>
+          ) : null}
+        </section>
+
+        {zipGroups.length > 1 ? (
+          <section className="section" id="city-zips" aria-labelledby="city-zips-h" style={{ scrollMarginTop: 88 }}>
+            <h2 id="city-zips-h">Catholic schools in {city.name} by ZIP code</h2>
+            <p>The listed schools are spread across {plural(zipGroups.length, "ZIP code")}. Use the ZIP code to narrow your shortlist around home or work.</p>
+            <dl style={{ display: "grid", gap: 10 }}>
+              {zipGroups.map(([zip, members]) => (
+                <div key={zip}>
+                  <dt style={{ fontWeight: 700 }}>{city.name} {zip} ({plural(members.length, "school")})</dt>
+                  <dd style={{ margin: "2px 0 0" }}>
+                    {members.map((school, i) => (
+                      <span key={school.slug}>
+                        {i > 0 ? ", " : ""}
+                        <Link href={"/listings/" + school.slug}>{school.name}</Link>
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {unknownZip.length ? <p className="source-note">{plural(unknownZip.length, "school")} without a recorded ZIP code {unknownZip.length === 1 ? "is" : "are"} included in the full list above.</p> : null}
+          </section>
+        ) : null}
         <section className="section" aria-labelledby="glance-h">
           <h2 id="glance-h">{city.name} Catholic schools at a glance</h2>
           <div className="facts">
@@ -179,41 +371,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             </ol>
           </nav>
         ) : null}
-        <section className="section" id="list" aria-labelledby="list-h">
-          <h2 id="list-h">
-            {ranked ? `The ${schools.length} Catholic schools in ${city.name}, ranked by Google reviews` : `Catholic schools in ${city.name}`}
-          </h2>
-          <p className="lede">
-            {ranked ? "Schools with the most Google ratings come first. " : ""}
-            {schools.length > 1 ? "Each entry lists" : "This entry lists"} the facts families usually check first. Grade spans and enrollment figures come from the U.S. Department of Education survey when we could match the campus. Address, phone and website come from the school's public listing.
-          </p>
-          {pins.length ? (
-            <div className="pack" style={{ marginBottom: 16 }}>
-              <MapPins pins={pins} />
-            </div>
-          ) : null}
-          {schools.length >= 4 ? (
-            <ListFilters
-              listId="city-results"
-              levels={[...new Set(schools.flatMap((x) => x.levels))]}
-              total={schools.length}
-              hasSizes={schools.filter((x) => x.students != null).length >= 3}
-              hasHours={schools.some((x) => Object.keys(x.hours || {}).length > 0)}
-              defaultLabel={ranked ? "Most reviewed" : "Recommended"}
-            />
-          ) : null}
-          <ol className="listicle results" id="city-results">
-            {schools.map((school, i) => (
-              <SchoolListicle key={school.slug} school={school} rank={i + 1} showRankNote={ranked} />
-            ))}
-          </ol>
-          <p className="source-note" style={{ marginTop: 16 }}>
-            This directory is independent and is not affiliated with any diocese or school. Confirm tuition, openings and admissions dates with each campus.{" "}
-            <Link href="/partnerships#claim">Schools can claim a listing</Link> to update details.
-          </p>
-        </section>
         <Comparer title={`Compare ${city.name} Catholic schools`} />
-        <Faq items={faq} heading={`${city.name} Catholic school FAQ`} />
         <RelatedGuides heading={`Guides for ${city.name} Catholic school families`} />
         {neighbors.length ? (
           <section className="section" aria-labelledby="near-h">
@@ -222,7 +380,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               {neighbors.map((n) => (
                 <li key={n.slug}>
                   <Link href={`/cities/${n.slug}`}>
-                    {n.name} <span>{n.count}</span>
+                    {"Catholic schools in " + n.name} <span>{n.count}</span>
                   </Link>
                 </li>
               ))}
@@ -241,7 +399,8 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             <Link href="/cities">All California cities</Link> · <Link href="/guides/how-to-choose-a-catholic-school">How to choose a Catholic school</Link>
           </p>
         )}
-      </article>
+              <Faq items={faq} heading={`${city.name} Catholic school FAQ`} />
+            </article>
       <JsonLd data={itemList(`Catholic schools in ${city.name}, CA`, schools)} />
     </>
   );
