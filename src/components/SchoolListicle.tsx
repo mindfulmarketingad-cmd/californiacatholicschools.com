@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CompareToggle } from "./CompareToggle";
+import { DirectionsLink } from "./DirectionsLink";
 import { SchoolPhoto } from "./SchoolPhoto";
-import { directionsUrl } from "./SchoolResult";
 import { Tile } from "./Tile";
 import { dioceseFor } from "@/lib/dioceses";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
@@ -129,9 +129,7 @@ export function SchoolListicle({
               Call {formatPhone(school.phone)}
             </a>
           ) : null}
-          <a className="btn" href={directionsUrl(school)} target="_blank" rel="noopener">
-            Directions
-          </a>
+          <DirectionsLink school={school} />
           <CompareToggle slug={school.slug} name={school.name} />
         </div>
       </div>
