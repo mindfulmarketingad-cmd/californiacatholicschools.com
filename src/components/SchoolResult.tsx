@@ -3,11 +3,13 @@ import { CompareToggle } from "./CompareToggle";
 import { DirectionsLink } from "./DirectionsLink";
 import { Tile } from "./Tile";
 import { LEVEL_LABEL, gradesLabel } from "@/lib/grades";
+import { thumbPhoto } from "@/lib/photo";
 import { formatPhone } from "@/lib/text";
 import type { School } from "@/lib/types";
 
 export function SchoolResult({ school, rank, miles, showRank = false }: { school: School; rank?: number; miles?: number | null; showRank?: boolean }) {
   const cls = showRank && rank === 1 ? "result rank-1" : showRank && rank === 2 ? "result rank-2" : "result";
+  const photo = school.photo ? thumbPhoto(school.photo) : null;
   return (
     <li
       className={cls}
@@ -21,9 +23,19 @@ export function SchoolResult({ school, rank, miles, showRank = false }: { school
     >
       <div className="thumb">
         <Tile />
-        {school.photo ? (
+        {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={school.photo} alt="" loading="lazy" referrerPolicy="no-referrer" />
+          <img
+            src={photo.src}
+            srcSet={photo.srcSet || undefined}
+            sizes={photo.sizes}
+            width={photo.width}
+            height={photo.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+          />
         ) : null}
       </div>
       <div>

@@ -6,17 +6,56 @@ export type Pin = { slug: string; name: string; lat: number; lng: number; line: 
 
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
+function afterLoadIdle(start: () => void): () => void {
+  let idleId = 0;
+  let timeoutId = 0;
+  const run = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(start, { timeout: 1800 });
+    } else {
+      timeoutId = window.setTimeout(start, 200);
+    }
+  };
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
+  return () => {
+    window.removeEventListener("load", run);
+    if (idleId && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+    if (timeoutId) window.clearTimeout(timeoutId);
+  };
+}
+
 /** MapLibre map with numbered pink pins. Hides itself if the browser cannot draw maps. */
 export function MapPins({ pins, className = "pack-map", zoom }: { pins: Pin[]; className?: string; zoom?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!box.current || !pins.length) return;
+    const el = box.current;
+    if (!el || !pins.length) return;
+    let cancelIdle: (() => void) | undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        io.disconnect();
+        cancelIdle = afterLoadIdle(() => setReady(true));
+      },
+      { rootMargin: "80px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelIdle?.();
+    };
+  }, [pins.length]);
+
+  useEffect(() => {
+    if (!ready || !box.current || !pins.length) return;
     let map: import("maplibre-gl").Map | null = null;
     let cancelled = false;
-    import("maplibre-gl")
-      .then(async (mod) => {
+    Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")])
+      .then(async ([mod]) => {
         const maplibre = ((mod as unknown as { default?: typeof mod }).default ?? mod) as typeof mod;
         if (cancelled || !box.current) return;
         map = new maplibre.Map({
@@ -59,7 +98,7 @@ export function MapPins({ pins, className = "pack-map", zoom }: { pins: Pin[]; c
       cancelled = true;
       map?.remove();
     };
-  }, [pins, zoom]);
+  }, [pins, zoom, ready]);
 
   if (failed || !pins.length) return null;
   return <div ref={box} className={className} role="img" aria-label="Map of schools" />;

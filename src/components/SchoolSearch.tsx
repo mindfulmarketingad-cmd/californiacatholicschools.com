@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { thumbPhoto } from "@/lib/photo";
 import { prepareIndex, suggest, type SearchIndex, type SearchIndexFile, type Suggestion } from "@/lib/search";
 
 let indexPromise: Promise<SearchIndex> | null = null;
@@ -64,9 +65,21 @@ export function SchoolSearch({
   }
 
   useEffect(() => {
-    if (mode === "home") ensureIndex();
+    if (mode !== "home") return;
+    let idleId = 0;
+    let timeoutId = 0;
+    const start = () => ensureIndex();
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(start, { timeout: 2500 });
+    } else {
+      timeoutId = window.setTimeout(start, 1);
+    }
+    return () => {
+      if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mode]);
 
   const suggestions = useMemo(() => (index ? suggest(index, query, 8, scopeCity) : []), [index, query, scopeCity]);
 
@@ -253,7 +266,7 @@ export function SchoolSearch({
               >
                 {s.kind === "school" && s.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="g-thumb" src={s.photo} alt="" width={36} height={36} referrerPolicy="no-referrer" />
+                  <img className="g-thumb" src={thumbPhoto(s.photo, 36).src} alt="" width={36} height={36} referrerPolicy="no-referrer" />
                 ) : (
                   <span className="g-row-icon" aria-hidden="true">
                     {s.kind === "school" ? <SchoolIcon /> : s.kind === "query" ? <SearchIcon /> : <PinIcon />}

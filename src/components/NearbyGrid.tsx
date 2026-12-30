@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Tile } from "./Tile";
+import { carouselPhoto } from "@/lib/photo";
 
 export type NearbyCard = { slug: string; name: string; city: string; photo: string; grades: string; miles: number };
 
@@ -16,7 +17,18 @@ export function NearbyGrid({ items }: { items: NearbyCard[] }) {
               <Tile />
               {s.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.photo} alt={`${s.name} in ${s.city}`} loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = "none")} />
+                <img
+                  src={carouselPhoto(s.photo).src}
+                  srcSet={carouselPhoto(s.photo).srcSet || undefined}
+                  sizes="272px"
+                  width={272}
+                  height={128}
+                  alt={`${s.name} in ${s.city}`}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => (e.currentTarget.style.display = "none")}
+                />
               ) : null}
             </span>
             <span className="nc-body">
