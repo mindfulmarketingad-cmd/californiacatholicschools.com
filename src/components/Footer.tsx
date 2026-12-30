@@ -34,7 +34,11 @@ export function Footer() {
           <div>
             <h2>Learn</h2>
             <ul>
+              <li><Link href="/guides">Guides</Link></li>
               <li><Link href="/guides/how-to-choose-a-catholic-school">How to choose a school</Link></li>
+              <li><Link href="/guides/catholic-school-uniforms">Catholic school uniforms</Link></li>
+              <li><Link href="/guides/catholic-school-supply-list">School supply list</Link></li>
+              <li><Link href="/guides/catholic-school-admissions-prep">Admissions prep</Link></li>
               <li><Link href="/search#faq">Catholic school FAQ</Link></li>
               <li><Link href="/about">About this directory</Link></li>
               <li><Link href="/contact">Contact</Link></li>
@@ -62,7 +66,7 @@ export function Footer() {
         ) : null}
         <div className="foot-legal">
           <span>© {new Date().getFullYear()} CaliforniaCatholicSchools.org · Not affiliated with any diocese or school.</span>
-          <span>As an Amazon Associate I earn from qualifying purchases. · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/contact">Contact</Link></span>
+          <span>As an Amazon Associate we earn from qualifying purchases. · <Link href="/affiliate-disclosure">Affiliate disclosure</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/contact">Contact</Link></span>
         </div>
       </div>
     </footer>

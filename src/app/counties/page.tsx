@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { RelatedGuides } from "@/components/RelatedGuides";
 import { getCounties } from "@/lib/data";
 import { DIOCESES } from "@/lib/dioceses";
 import { joinAnd, n } from "@/lib/facts";
@@ -52,6 +53,7 @@ export default function CountiesHub() {
         <p style={{ margin: "4px 0 24px" }}>
           <Link href="/cities">Browse by city</Link> · <Link href="/listings">All listings</Link>
         </p>
+        <RelatedGuides />
       </div>
     </>
   );

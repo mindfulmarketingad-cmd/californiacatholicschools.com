@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/counties", label: "Counties" },
   { href: "/listings", label: "Listings" },
   { href: "/compare", label: "Compare" },
-  { href: "/guides/how-to-choose-a-catholic-school", label: "Guide" },
+  { href: "/guides", label: "Guides" },
   { href: "/partnerships", label: "Partnerships" },
   { href: "/contact", label: "Contact" },
 ];

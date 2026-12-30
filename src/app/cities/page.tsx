@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { RelatedGuides } from "@/components/RelatedGuides";
 import { SchoolSearch } from "@/components/SchoolSearch";
 import { counties, getCities } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
@@ -102,6 +103,7 @@ export default function CitiesHub() {
             </p>
           </div>
         )}
+        <RelatedGuides />
       </div>
     </>
   );
